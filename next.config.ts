@@ -13,6 +13,9 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     useOffline: true
+  },
+  outputFileTracingIncludes: {
+    '/*': ['./lib/generated/prisma/**/*'],
   }
 };
 
