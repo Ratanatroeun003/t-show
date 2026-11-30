@@ -12,6 +12,7 @@ import {
 import { LogOutIcon, LogInIcon, SettingsIcon, Store, Menu } from 'lucide-react';
 
 import { signoutAction } from '@/features/auth/actions/signout';
+import { Suspense } from 'react';
 
 const NAV_LINKS = [
   { href: '/', label: 'Stores' },
@@ -36,7 +37,7 @@ function getRoleLink(role?: string) {
   return ROLE_LINKS[role as keyof typeof ROLE_LINKS];
 }
 
-export default async function HeaderActions() {
+async function Content() {
   const session = await auth();
   const roleLink = getRoleLink(session?.user?.role);
 
@@ -153,5 +154,14 @@ export default async function HeaderActions() {
         </SheetContent>
       </Sheet>
     </>
+  );
+}
+export default function HeaderActions() {
+  return (
+    <main>
+      <Suspense fallback={<p>loading...</p>}>
+        <Content />
+      </Suspense>
+    </main>
   );
 }
