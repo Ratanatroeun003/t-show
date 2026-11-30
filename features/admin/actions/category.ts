@@ -6,8 +6,10 @@ import { categorySchema, type CategoryInput } from '@/features/admin/schemas/cat
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library.js'
 import { revalidateCategory } from '@/lib/revalidate';
 import { MAX_CATEGORIES } from '@/lib/constants';
+import { notFound } from 'next/navigation';
 export async function create(data: CategoryInput) {
     const user = await requireAdmin()
+    if (!user.storeId) notFound()
     try {
         const validated = categorySchema.safeParse(data);
         if (!validated.success) {
@@ -45,6 +47,7 @@ export async function create(data: CategoryInput) {
 }
 export async function update(id: string, data: CategoryInput) {
     const user = await requireAdmin();
+    if (!user.storeId) notFound()
     try {
         const validated = categorySchema.safeParse(data);
         if (!validated.success) {
@@ -84,6 +87,7 @@ export async function update(id: string, data: CategoryInput) {
 
 export async function remove(id: string) {
     const user = await requireAdmin();
+    if (!user.storeId) notFound()
     try {
         const existingCategory = await prisma.category.findFirst({
             where: { id, storeId: user.storeId },
