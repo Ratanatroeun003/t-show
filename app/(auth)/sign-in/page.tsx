@@ -4,11 +4,17 @@ import SignInForm from '@/features/auth/components/signin-form';
 import { FormSkeleton } from '@/components/shared/form-skeleton';
 import { LockKeyhole } from 'lucide-react';
 import { Suspense } from 'react';
-type PageProps = {
-  searchParams: Promise<{ reason?: string; callbackUrl?: string }>;
-};
-async function Content({ searchParams }: PageProps) {
-  const { reason, callbackUrl } = await searchParams;
+function getSingleParam(value?: string | string[]) {
+  return Array.isArray(value) ? value[0] : value;
+}
+async function Content({
+  searchParams,
+}: {
+  searchParams: PageProps<'/sign-in'>['searchParams'];
+}) {
+  const params = await searchParams;
+  const reason = getSingleParam(params.reason);
+  const callbackUrl = getSingleParam(params.callbackUrl);
   return (
     <section className="space-y-6">
       <AuthMessage reason={reason} />
@@ -16,9 +22,9 @@ async function Content({ searchParams }: PageProps) {
     </section>
   );
 }
-export default function Page({ searchParams }: PageProps) {
+export default function Page({ searchParams }: PageProps<'/sign-in'>) {
   return (
-    <main className="space-y-6">
+    <div className="space-y-6 max-w-sm">
       <PageHeader
         title="Welcome Back"
         description="Sign in your account to continue."
@@ -27,6 +33,6 @@ export default function Page({ searchParams }: PageProps) {
       <Suspense fallback={<FormSkeleton fields={2} />}>
         <Content searchParams={searchParams} />
       </Suspense>
-    </main>
+    </div>
   );
 }

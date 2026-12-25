@@ -1,16 +1,16 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { Store } from 'lucide-react';
-
 import { ModeToggle } from '@/features/theme/mode-toggle';
+import { LanguageSwitcher } from './language-switcher';
 import HeaderActions from './header-actions';
-
+import { useTranslations } from 'next-intl';
 const NAV_LINKS = [
-  { href: '/', label: 'Stores' },
-  { href: '/about', label: 'About' },
-];
-
+  { href: '/', key: 'stores' },
+  { href: '/about', key: 'about' },
+] as const;
 export default function Header() {
+  const t = useTranslations('Header');
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/60 bg-background/60 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
@@ -19,10 +19,8 @@ export default function Header() {
           className="flex items-center gap-2 text-lg font-extrabold tracking-tight sm:text-xl"
         >
           <Store className="h-6 w-6 text-primary" />
-          <span>T Show</span>
+          <span className="uppercase">21 home</span>
         </Link>
-
-        {/* Desktop Navigation */}
         <nav className="hidden items-center gap-6 text-sm font-medium text-muted-foreground md:flex">
           {NAV_LINKS.map((item) => (
             <Link
@@ -30,13 +28,12 @@ export default function Header() {
               href={item.href}
               className="transition-colors hover:text-primary"
             >
-              {item.label}
+              {t(item.key)}
             </Link>
           ))}
         </nav>
-
-        {/* Actions */}
         <div className="flex items-center gap-2 sm:gap-3">
+          <LanguageSwitcher />
           <ModeToggle />
           <Suspense fallback={<div className="h-9 w-9" />}>
             <HeaderActions />

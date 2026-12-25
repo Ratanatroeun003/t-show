@@ -1,5 +1,6 @@
 'use server'
-import {signOut} from '@/lib/auth'
+import { signOut } from '@/lib/auth'
 export const signoutAction = async () => {
-    await signOut({redirectTo:'/sign-in'});
+    await signOut({ redirectTo: '/sign-in' });
+
 }

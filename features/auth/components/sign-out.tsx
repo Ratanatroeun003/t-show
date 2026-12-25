@@ -4,10 +4,8 @@ import { useState } from 'react';
 import { signOut } from 'next-auth/react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-
 export function SignOutButton() {
   const [isSigningOut, setIsSigningOut] = useState(false);
-
   const handleSignOut = async () => {
     if (isSigningOut) return;
     setIsSigningOut(true);
@@ -22,7 +20,7 @@ export function SignOutButton() {
   return (
     <Button
       type="button"
-      variant="outline"
+      variant="destructive"
       disabled={isSigningOut}
       onClick={handleSignOut}
       className="cursor-pointer"

@@ -1,0 +1,37 @@
+
+{ "Header": {
+  "stores": "Stores",
+  "about": "About"
+},
+"Nav": {
+    "stores": "Stores",
+    "about": "About"
+  },
+  "Theme": {
+    "toggle": "Toggle theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "Auth": {
+      "sign-in": "Sign in"
+  },
+  "Metadata": {
+  "title": "21 Home",
+  "description": "View the 21 Home digital menu: food, drinks and prices"
+},
+ "HomePage": {
+    "header": {
+      "title": "Discover Local Flavors",
+      "description": "Browse menus from the best local stores and order your favorite meals directly."
+    }
+  },
+  "StoreList": {
+    "empty-title": "No store.",
+    "empty-description": "Do not yet have stores now. Try again later.",
+    "aria-label": "View menu for {name}",
+    "open": "Open",
+    "subtitle": "View menu and order now.",
+    "view-menu": "View Menu"
+  }
+}

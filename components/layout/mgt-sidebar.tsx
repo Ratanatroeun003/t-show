@@ -6,7 +6,6 @@ import {
   MdDashboard,
   MdCategory,
   MdHome,
-  MdLogout,
 } from 'react-icons/md';
 import {
   Sidebar,
@@ -21,7 +20,7 @@ import {
   SidebarRail,
   SidebarMenuButton,
 } from '@/components/ui/sidebar';
-import { signOut } from 'next-auth/react';
+import { SignOutButton } from '@/features/auth/components/sign-out';
 type Role = 'ADMIN' | 'SUPER_ADMIN';
 
 interface NavItem {
@@ -151,17 +150,8 @@ export function ManagementSidebar({ user }: SidebarProps) {
       </SidebarContent>
       <SidebarFooter>
         <SidebarMenu>
-          <SidebarMenuItem>
-            {/* <SignOutButton /> */}
-            <SidebarMenuButton
-              onClick={() => signOut({ redirectTo: '/sign-in' })}
-              tooltip="Sign Out"
-              size="sm"
-              className="w-full cursor-pointer text-destructive hover:bg-destructive/10 hover:text-destructive"
-            >
-              <MdLogout className="h-4 w-4" />
-              <span>Sign Out</span>
-            </SidebarMenuButton>
+          <SidebarMenuItem className="mx-auto">
+            <SidebarMenuButton render={<SignOutButton />} />
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarFooter>

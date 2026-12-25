@@ -4,8 +4,8 @@ import { signinSchema, signinInput } from '@/features/auth/auth.schema';
 import { AuthError } from 'next-auth';
 import { signInLimiter, } from '@/lib/rate-limit';
 import { getClientIp } from '@/lib/get-ip';
-
-export const credentialSignInAction = async (values: signinInput) => {
+import { getSafeDestination } from '@/lib/safe-redirect';
+export const credentialSignInAction = async (values: signinInput, callbackUrl?: string) => {
   const parsed = signinSchema.safeParse(values);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   try {
@@ -24,11 +24,13 @@ export const credentialSignInAction = async (values: signinInput) => {
   }
   try {
     await signIn('credentials', { ...parsed.data, redirect: false });
-    return { success: 'SignIn Successfully' };
+    return {
+      success: 'SignIn Successfully',
+    };
   } catch (error) {
     if (error instanceof AuthError) {
       return { error: 'invalid credential' };
     }
-    return { error: 'Sin in error please try again!' };
+    return { error: 'Sign in error, please try again!' };
   }
 };

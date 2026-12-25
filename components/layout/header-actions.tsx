@@ -8,15 +8,13 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet';
-
-import { LogOutIcon, LogInIcon, SettingsIcon, Store, Menu } from 'lucide-react';
-
-import { signoutAction } from '@/features/auth/actions/signout';
+import { LogInIcon, SettingsIcon, Store, Menu } from 'lucide-react';
 import { Suspense } from 'react';
-
+import { SignOutButton } from '@/features/auth/components/sign-out';
+import { getTranslations } from 'next-intl/server';
 const NAV_LINKS = [
-  { href: '/', label: 'Stores' },
-  { href: '/about', label: 'About' },
+  { href: '/', key: 'stores' },
+  { href: '/about', key: 'about' },
 ];
 const ROLE_LINKS = {
   SUPER_ADMIN: {
@@ -40,7 +38,7 @@ function getRoleLink(role?: string) {
 async function Content() {
   const session = await auth();
   const roleLink = getRoleLink(session?.user?.role);
-
+  const t = await getTranslations();
   return (
     <>
       <div className="hidden items-center gap-3 md:flex">
@@ -50,7 +48,7 @@ async function Content() {
             variant={'outline'}
             render={
               <Link href="/sign-in">
-                Sign In
+                {t('Auth.sign-in')}
                 <LogInIcon className="h-4 w-4" />
               </Link>
             }
@@ -70,17 +68,7 @@ async function Content() {
                 }
               />
             )}
-            <form action={signoutAction}>
-              <Button
-                variant="outline"
-                size="sm"
-                type="submit"
-                className="text-destructive"
-              >
-                <span>Sign Out</span>
-                <LogOutIcon className="h-4 w-4" />
-              </Button>
-            </form>
+            <SignOutButton />
           </>
         )}
       </div>
@@ -105,7 +93,6 @@ async function Content() {
               Sass Menu
             </SheetTitle>
           </SheetHeader>
-
           <nav className="flex flex-col gap-1 p-4">
             {NAV_LINKS.map((item) => (
               <Link
@@ -113,18 +100,16 @@ async function Content() {
                 href={item.href}
                 className="rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-accent"
               >
-                {item.label}
+                {t(`Nav.${item.key}`)}
               </Link>
             ))}
-
             <div className="my-2 h-px bg-border" />
-
             {!session ? (
               <Link
                 href="/sign-in"
                 className="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium text-blue-600 hover:bg-accent"
               >
-                Sign In
+                {t('Auth.sign-in')}
                 <LogInIcon className="h-4 w-4" />
               </Link>
             ) : (
@@ -138,16 +123,7 @@ async function Content() {
                     <SettingsIcon className="h-4 w-4" />
                   </Link>
                 )}
-
-                <form action={signoutAction}>
-                  <button
-                    type="submit"
-                    className="flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm font-medium text-red-600 hover:bg-accent"
-                  >
-                    Sign Out
-                    <LogOutIcon className="h-4 w-4" />
-                  </button>
-                </form>
+                <SignOutButton />
               </>
             )}
           </nav>

@@ -17,56 +17,49 @@ import {
 import { signinSchema, type signinInput } from '../auth.schema';
 import { credentialSignInAction } from '../actions/signin';
 import { Separator } from '@/components/ui/separator';
-const DEFAULT_DESTINATION = '/dashboard';
-function getSafeDestination(url?: string) {
-  if (!url) return DEFAULT_DESTINATION;
-  if (
-    !url.startsWith('/') ||
-    url.startsWith('//') ||
-    url.includes('\\') ||
-    url.startsWith('/sign-in')
-  ) {
-    return DEFAULT_DESTINATION;
-  }
-  return url;
-}
-
+import { getSafeDestination } from '@/lib/safe-redirect';
 export default function SignInForm({ callbackUrl }: { callbackUrl?: string }) {
-  const destination = getSafeDestination(callbackUrl);
   const [showPassword, setShowPassword] = useState(false);
+  const [isRedirecting, startTransition] = useTransition();
+  const destination = getSafeDestination(callbackUrl);
   const router = useRouter();
-  const [isLoading, startTransition] = useTransition();
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<signinInput>({
     resolver: zodResolver(signinSchema),
+    defaultValues: {
+      username: '',
+      password: '',
+    },
   });
-  const onSubmit = (data: signinInput) => {
-    startTransition(async () => {
-      try {
-        const { error, success } = await credentialSignInAction(data);
-        if (error) {
-          toast.error(error);
-          return;
-        }
-        if (success) {
-          toast.success(success);
-          router.replace(destination);
-          router.refresh();
-        }
-      } catch (err) {
-        toast.error('Something went wrong. Please check your connection.');
-        console.error(err);
+  const isPending = isSubmitting || isRedirecting;
+  const onSubmit = async (data: signinInput) => {
+    try {
+      const { error, success } = await credentialSignInAction(
+        data,
+        callbackUrl,
+      );
+      if (error) {
+        toast.error(error);
+        return;
       }
-    });
+      if (success) {
+        toast.success(success);
+        startTransition(() => {
+          router.replace(destination);
+        });
+      }
+    } catch (err) {
+      toast.error('Something went wrong. Please check your connection.');
+      console.error(err);
+    }
   };
-
   return (
-    <div className="rounded-md border bg-card p-6 sm:p-8">
-      <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-        <FieldSet disabled={isLoading}>
+    <div className="rounded-lg border bg-card p-6 sm:p-8 max-w-sm">
+      <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        <FieldSet disabled={isPending}>
           <FieldGroup className="space-y-5">
             <Field>
               <FieldLabel
@@ -119,21 +112,21 @@ export default function SignInForm({ callbackUrl }: { callbackUrl?: string }) {
               <FieldError>{errors.password?.message}</FieldError>
             </Field>
           </FieldGroup>
+          <Separator />
+          <Button
+            type="submit"
+            disabled={isPending}
+            className="w-full h-11 cursor-pointer"
+          >
+            {isPending ? (
+              <>Signing in...</>
+            ) : (
+              <>
+                <LogIn /> Sign in
+              </>
+            )}
+          </Button>
         </FieldSet>
-        <Separator className="my-6" />
-        <Button
-          type="submit"
-          disabled={isLoading}
-          className="w-full h-11 cursor-pointer"
-        >
-          {isLoading ? (
-            <>Signing in...</>
-          ) : (
-            <>
-              <LogIn /> Sign in
-            </>
-          )}
-        </Button>
       </form>
     </div>
   );

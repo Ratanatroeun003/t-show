@@ -1,6 +1,6 @@
 export const ROUTES = {
     superAdmin: ['/system'],
     admin: ['/admin'],
-    protected: ['/dashboard'],
+    protected: ['/hub'],
     public: ['/', '/about', '/sign-in']
 } as const

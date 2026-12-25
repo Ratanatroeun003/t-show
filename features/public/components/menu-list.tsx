@@ -19,7 +19,6 @@ export function List({ data }: { data: MenuListData[] }) {
     });
     return Array.from(map, ([id, name]) => ({ id, name }));
   }, [data]);
-
   const itemByCategory = useMemo(() => {
     if (selectedCategory === 'ALL') return data;
     return data.filter((i) => i.category.id === selectedCategory);
@@ -147,7 +146,7 @@ export function List({ data }: { data: MenuListData[] }) {
                 </div>
                 <div className="flex items-center justify-between gap-2 border-t border-border/50 pt-2 mt-2">
                   <span className="text-sm sm:text-lg font-bold text-foreground">
-                    {item.price}
+                    ${item.price}
                   </span>
                   <span className="flex items-center justify-center w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-primary/10 text-primary transition-all group-hover:bg-primary group-hover:text-white">
                     <ArrowUpRight className="w-4 h-4" />

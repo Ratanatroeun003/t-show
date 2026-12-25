@@ -5,27 +5,29 @@ import { ImageDisplay } from '@/components/shared/image-display';
 import { ChevronRight, Store } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { getTranslations } from 'next-intl/server';
 
-const StoreList = ({ stores }: { stores: StoreListData }) => {
+const StoreList = async ({ stores }: { stores: StoreListData }) => {
+  const t = await getTranslations('StoreList');
+
   if (stores.length === 0) {
     return (
       <EmptyState
-        title="No store."
-        description="Do not yet have stores now. Try again later."
+        title={t('empty-title')}
+        description={t('empty-description')}
       />
     );
   }
-
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       {stores.map((store, index) => (
         <Link
           key={store.slug}
-          href={`/stores/${store.slug}`}
-          aria-label={`View menu for ${store.name}`}
+          href={`/${store.slug}`}
+          aria-label={t('aria-label', { name: store.name })}
           className="group relative flex overflow-hidden rounded-md border border-border/50 bg-card shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg sm:flex-col"
         >
-          <div className="relative w-32 shrink-0 overflow-hidden bg-muted sm:aspect-square sm:w-full p-1">
+          <div className="relative w-32 shrink-0 overflow-hidden bg-muted p-1 sm:aspect-square sm:w-full">
             {store.logoUrl ? (
               <ImageDisplay
                 src={store.logoUrl}
@@ -42,7 +44,7 @@ const StoreList = ({ stores }: { stores: StoreListData }) => {
             )}
             <div className="absolute right-2 top-2 hidden items-center gap-1 rounded-full bg-background/90 px-2 py-0.5 text-[10px] font-medium backdrop-blur-sm sm:flex">
               <span className="h-1.5 w-1.5 rounded-full bg-green-500" />
-              Open
+              {t('open')}
             </div>
             <div className="absolute inset-0 hidden bg-linear-to-t from-black/20 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 sm:block" />
           </div>
@@ -54,7 +56,7 @@ const StoreList = ({ stores }: { stores: StoreListData }) => {
               <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-all duration-300 group-hover:translate-x-1 group-hover:text-primary sm:size-5" />
             </div>
             <p className="line-clamp-1 text-xs text-muted-foreground sm:text-sm">
-              View menu and order now.
+              {t('subtitle')}
             </p>
             <span
               className={cn(
@@ -62,7 +64,7 @@ const StoreList = ({ stores }: { stores: StoreListData }) => {
                 'mt-2 w-full rounded-lg text-xs transition-all duration-300 group-hover:bg-primary group-hover:text-primary-foreground sm:text-sm',
               )}
             >
-              View Menu
+              {t('view-menu')}
               <ChevronRight className="ml-1 size-3 transition-transform group-hover:translate-x-0.5" />
             </span>
           </div>

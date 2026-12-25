@@ -1,11 +1,15 @@
 // features/auth/messages.ts
+const EXPIRED_MESSAGE = 'Token របស់អ្នកបានផុតកំណត់ ។ សូមចូលម្តងទៀត ។';
+
 export const AUTH_MESSAGES: Record<string, string> = {
     // Sign-in
-    expired: 'Token របស់អ្នកបានផុតកំណត់ ។ សូមចូលម្តងទៀត ។',
+    expired: EXPIRED_MESSAGE,
+    'session-expired': EXPIRED_MESSAGE,
     disabled: 'គណនីរបស់អ្នកត្រូវបានបិទ ។ សូមទាក់ទងអ្នកគ្រប់គ្រង ។',
     revoked: 'Token របស់អ្នកត្រូវបានដកហូត ។ សូមចូលម្តងទៀត ។',
     'no-store': 'អ្នកមិនត្រូវបានភ្ជាប់ជាមួយហាងទេ ។ សូមទាក់ទងអ្នកគ្រប់គ្រង ។',
     'store-inactive': 'ហាងរបស់អ្នកត្រូវបានបិទ ។ សូមទាក់ទងអ្នកគ្រប់គ្រង ។',
+    unauthorized: 'អ្នកមិនមានសិទ្ធិចូលប្រើទេ ។ សូមចូលម្តងទៀត ។',
 
     // Register
     'email-exists': 'អ៊ីមែលនេះត្រូវបានប្រើរួចហើយ ។ សូមចូលជំនួសវិញ ។',
