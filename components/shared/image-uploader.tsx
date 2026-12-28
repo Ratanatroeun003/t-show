@@ -7,6 +7,7 @@ import {
   type CldUploadWidgetProps,
 } from 'next-cloudinary';
 import { Loader2, UploadCloud, X, ImageOff, ImagePlus } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
 interface ImageUploaderProps {
@@ -18,6 +19,7 @@ interface ImageUploaderProps {
   props: CldUploadWidgetProps;
 }
 export function ImageUploader({ props, url, onChange }: ImageUploaderProps) {
+  const t = useTranslations('ImageUploader');
   const [isUploading, setIsUploading] = useState(false);
   const [isImageLoading, setIsImageLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
@@ -44,13 +46,13 @@ export function ImageUploader({ props, url, onChange }: ImageUploaderProps) {
                   <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-muted-foreground">
                     <ImageOff className="h-9 w-9 opacity-50" />
                     <span className="text-xs font-medium">
-                      Failed to load image
+                      {t('failedToLoad')}
                     </span>
                   </div>
                 ) : (
                   <CldImage
                     src={url}
-                    alt="Image preview"
+                    alt={t('preview')}
                     width={528}
                     height={528}
                     sizes="176px"
@@ -71,13 +73,13 @@ export function ImageUploader({ props, url, onChange }: ImageUploaderProps) {
                   type="button"
                   onClick={handleRemove}
                   disabled={isUploading || isImageLoading}
-                  aria-label="Remove image"
+                  aria-label={t('removeImage')}
                   className="absolute right-2 top-2 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-background/90 text-destructive shadow-md backdrop-blur transition-all hover:scale-105 hover:bg-destructive hover:text-foreground"
                 >
                   <X className="h-4 w-4" />
                 </button>
                 <div className="absolute bottom-2 left-2 rounded-md bg-background/85 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-foreground shadow-sm backdrop-blur">
-                  Preview
+                  {t('preview')}
                 </div>
               </>
             ) : (
@@ -85,7 +87,7 @@ export function ImageUploader({ props, url, onChange }: ImageUploaderProps) {
                 <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted">
                   <ImageOff className="h-6 w-6 opacity-60" />
                 </div>
-                <span className="text-xs font-medium">No image selected</span>
+                <span className="text-xs font-medium">{t('noImage')}</span>
               </div>
             )}
           </div>
@@ -109,7 +111,7 @@ export function ImageUploader({ props, url, onChange }: ImageUploaderProps) {
               setIsUploading(false);
             }}
             onError={() => {
-              toast.error('Upload failed. Please try again.');
+              toast.error(t('uploadFailed'));
               setIsUploading(false);
             }}
           >
@@ -129,18 +131,16 @@ export function ImageUploader({ props, url, onChange }: ImageUploaderProps) {
                 </div>
 
                 <span className="text-sm font-semibold text-foreground">
-                  {isUploading ? 'Uploading image...' : 'Click to upload'}
+                  {isUploading ? t('uploading') : t('clickToUpload')}
                 </span>
 
                 <span className="mt-1 text-xs text-muted-foreground">
-                  {isUploading
-                    ? 'Please wait while your image uploads'
-                    : 'Choose an image from your device'}
+                  {isUploading ? t('waitUploading') : t('chooseImage')}
                 </span>
 
                 {!isUploading && (
                   <span className="mt-3 rounded-md bg-muted px-2.5 py-1 text-[10px] font-medium text-muted-foreground">
-                    JPG, PNG, WEBP · Max 5MB
+                    JPG, PNG, WEBP
                   </span>
                 )}
               </button>
@@ -149,10 +149,7 @@ export function ImageUploader({ props, url, onChange }: ImageUploaderProps) {
 
           <div className="mt-3 flex items-start gap-2 text-xs text-muted-foreground">
             <ImagePlus className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-            <p>
-              Minimum image dimensions: 600 x 600px. Your image will be cropped
-              before uploading.
-            </p>
+            <p>{t('hint')}</p>
           </div>
         </div>
       </div>

@@ -8,6 +8,7 @@ import { Plus } from 'lucide-react';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { TableSkeleton } from '@/components/shared/table-skeleton';
+import { getTranslations } from 'next-intl/server';
 
 const Content = async () => {
   const user = await requireAdmin();
@@ -20,12 +21,13 @@ const Content = async () => {
   );
 };
 
-export default function Page() {
+export default async function Page() {
+  const t = await getTranslations('AdminCategory');
   return (
     <main className="space-y-6">
       <PageHeader
-        title="Categories Management"
-        description="Manage all categories in your store."
+        title={t('title')}
+        description={t('description')}
         badge={
           <Button
             nativeButton={false}
@@ -33,7 +35,7 @@ export default function Page() {
             render={<Link href="/admin/category/create" />}
           >
             <Plus />
-            Add Category
+            {t('addButton')}
           </Button>
         }
       />

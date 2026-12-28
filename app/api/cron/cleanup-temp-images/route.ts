@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { cloudinary } from '@/lib/cloudinary';
 
@@ -6,10 +7,20 @@ interface CloudinaryResource {
     created_at: string;
 }
 
+function isAuthorizedCronRequest(request: Request): boolean {
+    const secret = process.env.CRON_SECRET;
+    if (!secret) return false;
+    const authHeader = request.headers.get('authorization');
+    if (!authHeader) return false;
+    const expected = Buffer.from(`Bearer ${secret}`);
+    const received = Buffer.from(authHeader);
+    if (expected.length !== received.length) return false;
+    return crypto.timingSafeEqual(expected, received);
+}
+
 export async function GET(request: Request) {
     // ១. ពិនិត្យ CRON_SECRET
-    const authHeader = request.headers.get('authorization');
-    if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+    if (!isAuthorizedCronRequest(request)) {
         return new NextResponse('Unauthorized', { status: 401 });
     }
 

@@ -11,16 +11,21 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { DateDisplay } from '@/components/shared/date-display';
-const List = ({ categories }: { categories: CateListData }) => {
+import { getTranslations } from 'next-intl/server';
+const List = async ({ categories }: { categories: CateListData }) => {
+  const [t, tCommon] = await Promise.all([
+    getTranslations('AdminCategory'),
+    getTranslations('Common'),
+  ]);
   return (
     <div className="border rounded-lg bg-card shadow-sm overflow-hidden">
       <Table>
         <TableHeader className="uppercase">
           <TableRow>
-            <TableHead>No.</TableHead>
-            <TableHead>Name</TableHead>
-            <TableHead>Created At</TableHead>
-            <TableHead className="text-right">Actions</TableHead>
+            <TableHead>{t('no')}</TableHead>
+            <TableHead>{tCommon('name')}</TableHead>
+            <TableHead>{tCommon('createdAt')}</TableHead>
+            <TableHead className="text-right">{tCommon('actions')}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -30,7 +35,7 @@ const List = ({ categories }: { categories: CateListData }) => {
                 colSpan={4}
                 className="text-center py-8 text-muted-foreground"
               >
-                No categories found. Add your first category!
+                {t('empty')}
               </TableCell>
             </TableRow>
           ) : (
@@ -47,8 +52,8 @@ const List = ({ categories }: { categories: CateListData }) => {
                   <EditButton href={`/admin/category/${category.id}/edit`} />
                   <DeleteConfirmDialog
                     id={category.id}
-                    title="Delete Category?"
-                    description={`Are you sure you want to delete "${category.name}" this action can not be undone?`}
+                    title={t('deleteTitle')}
+                    description={t('deleteDescription', { name: category.name })}
                     onDelete={remove}
                   />
                 </TableCell>

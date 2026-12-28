@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Loader2, Plus } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { ImageUploader } from '@/components/shared/image-uploader';
@@ -29,6 +30,8 @@ import type { CateSelectData } from '@/features/admin/queries';
 import { Separator } from '@/components/ui/separator';
 import Link from 'next/link';
 export default function Create({ categories }: { categories: CateSelectData }) {
+  const t = useTranslations('AdminMenu');
+  const tCommon = useTranslations('Common');
   const router = useRouter();
   const {
     register,
@@ -55,7 +58,7 @@ export default function Create({ categories }: { categories: CateSelectData }) {
         router.push('/admin/menu');
       }
     } catch {
-      toast.error('Network error. Please try again.');
+      toast.error(tCommon('networkError'));
     }
   };
   return (
@@ -64,12 +67,15 @@ export default function Create({ categories }: { categories: CateSelectData }) {
         <FieldSet disabled={isSubmitting} className="space-y-4">
           <FieldGroup className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <Field>
-              <FieldLabel>Menu Name</FieldLabel>
-              <Input placeholder="e.g. Fried Rice" {...register('name')} />
+              <FieldLabel>{t('nameLabel')}</FieldLabel>
+              <Input
+                placeholder={t('namePlaceholder')}
+                {...register('name')}
+              />
               <FieldError>{errors.name?.message}</FieldError>
             </Field>
             <Field>
-              <FieldLabel>Price ($)</FieldLabel>
+              <FieldLabel>{t('priceLabel')}</FieldLabel>
               <Input
                 type="number"
                 min={0}
@@ -81,15 +87,15 @@ export default function Create({ categories }: { categories: CateSelectData }) {
               <FieldError>{errors.price?.message}</FieldError>
             </Field>
             <Field>
-              <FieldLabel>Category</FieldLabel>
+              <FieldLabel>{t('categoryLabel')}</FieldLabel>
               {categories.length === 0 ? (
                 <div className="flex items-center justify-between rounded-md text-sm text-muted-foreground border border-dashed border-destructive px-3 py-1.5">
-                  No category yet.
+                  {t('noCategory')}
                   <Link
                     className="font-medium text-primary underline-offset-4 hover:underline"
                     href={'/admin/category/create'}
                   >
-                    Create first category
+                    {t('createFirstCategory')}
                   </Link>
                 </div>
               ) : (
@@ -102,7 +108,7 @@ export default function Create({ categories }: { categories: CateSelectData }) {
                       value={field.value ?? ''}
                     >
                       <SelectTrigger>
-                        <SelectValue placeholder="Select category">
+                        <SelectValue placeholder={t('categoryPlaceholder')}>
                           {categories.find((c) => c.id === field.value)?.name}
                         </SelectValue>
                       </SelectTrigger>
@@ -120,7 +126,7 @@ export default function Create({ categories }: { categories: CateSelectData }) {
               <FieldError>{errors.categoryId?.message}</FieldError>
             </Field>
             <Field className="md:col-span-2">
-              <FieldLabel>Food Image</FieldLabel>
+              <FieldLabel>{t('foodImage')}</FieldLabel>
               <Controller
                 control={control}
                 name="imageUrl"
@@ -153,11 +159,12 @@ export default function Create({ categories }: { categories: CateSelectData }) {
               />
 
               <FieldError>{errors.imageUrl?.message}</FieldError>
+              <FieldError>{errors.imagePublicId?.message}</FieldError>
             </Field>
             <Field className="md:col-span-2">
-              <FieldLabel>Description (Optional)</FieldLabel>
+              <FieldLabel>{t('descriptionLabel')}</FieldLabel>
               <Textarea
-                placeholder="Delicious..."
+                placeholder={t('descriptionPlaceholder')}
                 {...register('description')}
               />
               <FieldError>{errors.description?.message}</FieldError>
@@ -166,18 +173,18 @@ export default function Create({ categories }: { categories: CateSelectData }) {
           <Separator />
           <div className="flex items-center justify-end gap-1.5">
             <Button type="button" variant="ghost" onClick={() => router.back()}>
-              Cancel
+              {tCommon('cancel')}
             </Button>
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting ? (
                 <>
                   <Loader2 className="animate-spin mr-2 h-4 w-4" />
-                  Saving...
+                  {tCommon('saving')}
                 </>
               ) : (
                 <>
                   <Plus />
-                  Create
+                  {tCommon('create')}
                 </>
               )}
             </Button>

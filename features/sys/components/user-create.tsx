@@ -3,6 +3,7 @@ import { useRouter } from 'next/navigation';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Loader2, Plus, Store as StoreIcon } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -27,6 +28,8 @@ import {
 import { create } from '@/features/sys/actions/user';
 import { type StoreSelectData } from '@/features/sys/queries';
 export default function Create({ stores }: { stores: StoreSelectData }) {
+  const t = useTranslations('SystemUser');
+  const tCommon = useTranslations('Common');
   const router = useRouter();
   const {
     register,
@@ -36,20 +39,16 @@ export default function Create({ stores }: { stores: StoreSelectData }) {
   } = useForm<CreateUserInput>({
     resolver: zodResolver(createUserSchema),
   });
-  console.log(errors);
   const onSubmit = async (data: CreateUserInput) => {
-    console.log(data);
     try {
       const result = await create(data);
-      console.log(result);
       if (result.error) return toast.error(result.error);
       if (result.success) {
         toast.success(result.success);
         router.push('/system/users');
       }
-    } catch (err) {
-      console.log(err);
-      toast.error('Network error. Please try again.');
+    } catch {
+      toast.error(tCommon('networkError'));
     }
   };
   return (
@@ -59,15 +58,15 @@ export default function Create({ stores }: { stores: StoreSelectData }) {
           <FieldSet disabled={isSubmitting} className="space-y-4">
             <FieldGroup className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <Field>
-                <FieldLabel>Username</FieldLabel>
+                <FieldLabel>{t('username')}</FieldLabel>
                 <Input
-                  placeholder="e.g. admin_pizza"
+                  placeholder={t('usernamePlaceholder')}
                   {...register('username')}
                 />
                 <FieldError>{errors.username?.message}</FieldError>
               </Field>
               <Field>
-                <FieldLabel>Password</FieldLabel>
+                <FieldLabel>{t('password')}</FieldLabel>
                 <Input
                   type="password"
                   placeholder="••••••••"
@@ -76,7 +75,7 @@ export default function Create({ stores }: { stores: StoreSelectData }) {
                 <FieldError>{errors.password?.message}</FieldError>
               </Field>
               <Field>
-                <FieldLabel>Assigned Store</FieldLabel>
+                <FieldLabel>{t('assignedStore')}</FieldLabel>
                 <Controller
                   control={control}
                   name="storeId"
@@ -86,7 +85,7 @@ export default function Create({ stores }: { stores: StoreSelectData }) {
                       value={field.value ?? ''}
                     >
                       <SelectTrigger>
-                        <SelectValue placeholder="Select store">
+                        <SelectValue placeholder={t('selectStore')}>
                           {stores.find((s) => s.id === field.value)?.name}
                         </SelectValue>
                       </SelectTrigger>
@@ -106,7 +105,7 @@ export default function Create({ stores }: { stores: StoreSelectData }) {
                 <FieldError>{errors.storeId?.message}</FieldError>
               </Field>
               <Field>
-                <FieldLabel>Role</FieldLabel>
+                <FieldLabel>{t('role')}</FieldLabel>
                 <Controller
                   control={control}
                   name="role"
@@ -116,10 +115,10 @@ export default function Create({ stores }: { stores: StoreSelectData }) {
                       onValueChange={field.onChange}
                     >
                       <SelectTrigger>
-                        <SelectValue placeholder="select role" />
+                        <SelectValue placeholder={t('selectRole')} />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="ADMIN">Admin</SelectItem>
+                        <SelectItem value="ADMIN">{t('roleAdmin')}</SelectItem>
                       </SelectContent>
                     </Select>
                   )}
@@ -130,16 +129,17 @@ export default function Create({ stores }: { stores: StoreSelectData }) {
           </FieldSet>
           <div className="flex items-center border-t pt-6 justify-end">
             <Button type="button" variant="ghost" onClick={() => router.back()}>
-              Cancel
+              {tCommon('cancel')}
             </Button>
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting ? (
                 <>
-                  <Loader2 className="animate-spin mr-2 h-4 w-4" /> Saving...
+                  <Loader2 className="animate-spin mr-2 h-4 w-4" />{' '}
+                  {tCommon('saving')}
                 </>
               ) : (
                 <>
-                  <Plus /> Create
+                  <Plus /> {tCommon('create')}
                 </>
               )}
             </Button>

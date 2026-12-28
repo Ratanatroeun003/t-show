@@ -5,18 +5,22 @@ import { getStoreById } from '@/features/sys/queries';
 import { requireSuperAdmin } from '@/lib/auth-helper';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
+import { getTranslations } from 'next-intl/server';
 async function Content({ params }: { params: Promise<{ id: string }> }) {
   await requireSuperAdmin();
-  const { id } = await params;
+  const [{ id }, t] = await Promise.all([
+    params,
+    getTranslations('SystemStore'),
+  ]);
   const store = await getStoreById(id);
   if (!store) notFound();
   return (
     <section className="space-y-6 p-6">
       <PageHeader
-        title="Update Store"
-        description={`Editing details for ${store.name}`}
+        title={t('editTitle')}
+        description={t('editDescription', { name: store.name })}
         backHref="/system/stores"
-        backLabel="Back to stores"
+        backLabel={t('backToStores')}
       />
       <Update id={id} store={store} />
     </section>

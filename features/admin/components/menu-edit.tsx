@@ -3,6 +3,7 @@ import { useRouter } from 'next/navigation';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Loader2, Save } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { ImageUploader } from '@/components/shared/image-uploader';
@@ -34,6 +35,8 @@ interface EditMenuFormProps {
   categories: CateSelectData;
 }
 export default function Edit({ menu, categories }: EditMenuFormProps) {
+  const t = useTranslations('AdminMenu');
+  const tCommon = useTranslations('Common');
   const router = useRouter();
   const {
     register,
@@ -55,7 +58,7 @@ export default function Edit({ menu, categories }: EditMenuFormProps) {
   });
   const onSubmit = async (data: UpdateMenuInput) => {
     if (!isDirty) {
-      toast.info('No change.');
+      toast.info(tCommon('noChange'));
       return;
     }
     try {
@@ -66,7 +69,7 @@ export default function Edit({ menu, categories }: EditMenuFormProps) {
         router.push('/admin/menu');
       }
     } catch {
-      toast.error('Network error. Please try again.');
+      toast.error(tCommon('networkError'));
     }
   };
   return (
@@ -75,12 +78,15 @@ export default function Edit({ menu, categories }: EditMenuFormProps) {
         <FieldSet disabled={isSubmitting} className="space-y-4">
           <FieldGroup className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Field>
-              <FieldLabel>Menu Name</FieldLabel>
-              <Input placeholder="e.g. Fried Rice" {...register('name')} />
+              <FieldLabel>{t('nameLabel')}</FieldLabel>
+              <Input
+                placeholder={t('namePlaceholder')}
+                {...register('name')}
+              />
               <FieldError>{errors.name?.message}</FieldError>
             </Field>
             <Field>
-              <FieldLabel>Price ($)</FieldLabel>
+              <FieldLabel>{t('priceLabel')}</FieldLabel>
               <Input
                 type="number"
                 step="0.01"
@@ -89,7 +95,7 @@ export default function Edit({ menu, categories }: EditMenuFormProps) {
               <FieldError>{errors.price?.message}</FieldError>
             </Field>
             <Field className="md:col-span-2">
-              <FieldLabel>Food Image</FieldLabel>
+              <FieldLabel>{t('foodImage')}</FieldLabel>
               <Controller
                 control={control}
                 name="imageUrl"
@@ -124,22 +130,22 @@ export default function Edit({ menu, categories }: EditMenuFormProps) {
             </Field>
 
             <Field className="md:col-span-2">
-              <FieldLabel>Description (Optional)</FieldLabel>
+              <FieldLabel>{t('descriptionLabel')}</FieldLabel>
               <Textarea
-                placeholder="Delicious..."
+                placeholder={t('descriptionPlaceholder')}
                 {...register('description')}
               />
               <FieldError>{errors.description?.message}</FieldError>
             </Field>
             <Field>
-              <FieldLabel>Category</FieldLabel>
+              <FieldLabel>{t('categoryLabel')}</FieldLabel>
               <Controller
                 control={control}
                 name="categoryId"
                 render={({ field }) => (
                   <Select onValueChange={field.onChange} value={field.value}>
                     <SelectTrigger>
-                      <SelectValue placeholder="Select category">
+                      <SelectValue placeholder={t('categoryPlaceholder')}>
                         {categories.find((c) => c.id === field.value)?.name}
                       </SelectValue>
                     </SelectTrigger>
@@ -157,7 +163,7 @@ export default function Edit({ menu, categories }: EditMenuFormProps) {
             </Field>
             <Field className="flex flex-row items-center justify-between rounded-lg border p-4">
               <div className="space-y-0.5">
-                <FieldLabel>Available for order</FieldLabel>
+                <FieldLabel>{t('availableLabel')}</FieldLabel>
               </div>
               <Controller
                 control={control}
@@ -173,18 +179,18 @@ export default function Edit({ menu, categories }: EditMenuFormProps) {
           </FieldGroup>
           <div className="flex items-center justify-end gap-1.5 border-t pt-6">
             <Button type="button" variant="ghost" onClick={() => router.back()}>
-              Cancel
+              {tCommon('cancel')}
             </Button>
             <Button type="submit" disabled={!isDirty}>
               {isSubmitting ? (
                 <>
                   <Loader2 className="animate-spin mr-2 h-4 w-4" />
-                  Saving...
+                  {tCommon('saving')}
                 </>
               ) : (
                 <>
                   <Save />
-                  Save Changes
+                  {tCommon('saveChanges')}
                 </>
               )}
             </Button>

@@ -12,28 +12,33 @@ import {
 import { EditButton } from '@/components/shared/edit-button';
 import { ImageDisplay } from '@/components/shared/image-display';
 import { Badge } from '@/components/ui/badge';
+import { getTranslations } from 'next-intl/server';
 
-const List = ({ menus }: { menus: MenuListData }) => {
+const List = async ({ menus }: { menus: MenuListData }) => {
+  const [t, tCommon] = await Promise.all([
+    getTranslations('AdminMenu'),
+    getTranslations('Common'),
+  ]);
   return (
     <div className="border rounded-lg bg-card shadow-sm overflow-hidden">
       <Table>
         <TableHeader className="uppercase">
           <TableRow>
-            <TableHead>Image</TableHead>
-            <TableHead>Name</TableHead>
-            <TableHead>Price</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead className="text-right">Actions</TableHead>
+            <TableHead>{t('image')}</TableHead>
+            <TableHead>{tCommon('name')}</TableHead>
+            <TableHead>{t('price')}</TableHead>
+            <TableHead>{tCommon('status')}</TableHead>
+            <TableHead className="text-right">{tCommon('actions')}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {menus.length === 0 ? (
             <TableRow>
               <TableCell
-                colSpan={6}
+                colSpan={5}
                 className="text-center py-8 text-muted-foreground"
               >
-                No menu items found.
+                {t('empty')}
               </TableCell>
             </TableRow>
           ) : (
@@ -56,16 +61,18 @@ const List = ({ menus }: { menus: MenuListData }) => {
                 </TableCell>
                 <TableCell>
                   <Badge variant={item.isAvailable ? 'default' : 'destructive'}>
-                    {item.isAvailable ? 'Available' : 'Unavailable'}
+                    {item.isAvailable
+                      ? tCommon('available')
+                      : tCommon('unavailable')}
                   </Badge>
                 </TableCell>
                 <TableCell className="text-right space-x-2">
                   <EditButton href={`/admin/menu/${item.id}/edit`} />
                   <DeleteConfirmDialog
                     id={item.id}
-                    title="Delete Menu"
+                    title={t('deleteTitle')}
                     onDelete={remove}
-                    description={`Are you sure. You want delete ${item.name}`}
+                    description={t('deleteDescription', { name: item.name })}
                   />
                 </TableCell>
               </TableRow>

@@ -5,6 +5,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Loader2, Store as StoreIcon } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import {
   Select,
@@ -42,6 +43,8 @@ export function ChangeStore({
   currentStoreId,
   stores,
 }: StoreSelectorProps) {
+  const t = useTranslations('SystemUser');
+  const tCommon = useTranslations('Common');
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -78,11 +81,11 @@ export function ChangeStore({
           toast.error(result.error);
           return;
         }
-        toast.success(result?.success ?? 'បានកែប្រែ');
+        toast.success(result?.success ?? tCommon('updated'));
         setOpen(false);
         router.refresh();
       } catch {
-        toast.error('មានបញ្ហាក្នុងការតភ្ជាប់។ សូមព្យាយាមម្តងទៀត។');
+        toast.error(tCommon('connectionError'));
       }
     });
   }
@@ -97,9 +100,9 @@ export function ChangeStore({
           >
             <StoreIcon className="h-5 w-5 text-amber-600" />
             <div className="text-left">
-              <p className="font-medium">Change Store</p>
+              <p className="font-medium">{t('changeStore')}</p>
               <p className="text-xs text-muted-foreground">
-                Set a new store for this user
+                {t('changeStoreDesc')}
               </p>
             </div>
           </Button>
@@ -107,22 +110,20 @@ export function ChangeStore({
       />
       <DialogContent className="max-w-xs rounded-md">
         <DialogHeader>
-          <DialogTitle>Change Store</DialogTitle>
-          <DialogDescription>
-            Setting a new store will require the user to sign in again.
-          </DialogDescription>
+          <DialogTitle>{t('changeStore')}</DialogTitle>
+          <DialogDescription>{t('changeStoreDialogDesc')}</DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 pt-2">
           <FieldSet disabled={isPending}>
             <Field>
-              <FieldLabel>Assign to</FieldLabel>
+              <FieldLabel>{t('assignTo')}</FieldLabel>
               <Controller
                 name="storeId"
                 control={control}
                 render={({ field }) => (
                   <Select value={field.value} onValueChange={field.onChange}>
                     <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Select a store">
+                      <SelectValue placeholder={t('selectStore')}>
                         {stores.find((s) => s.id === field.value)?.name}
                       </SelectValue>
                     </SelectTrigger>
@@ -147,10 +148,10 @@ export function ChangeStore({
             {isPending ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Saving...
+                {tCommon('saving')}
               </>
             ) : (
-              'Save Store'
+              t('saveStore')
             )}
           </Button>
         </form>

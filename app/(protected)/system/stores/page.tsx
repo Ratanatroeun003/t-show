@@ -6,6 +6,7 @@ import { requireSuperAdmin } from '@/lib/auth-helper';
 import { PlusIcon } from 'lucide-react';
 import Link from 'next/link';
 import { Suspense } from 'react';
+import { getTranslations } from 'next-intl/server';
 async function Content() {
   await requireSuperAdmin();
   return (
@@ -14,18 +15,19 @@ async function Content() {
     </section>
   );
 }
-export default function Page() {
+export default async function Page() {
+  const t = await getTranslations('SystemStore');
   return (
     <main className="space-y-6">
       <PageHeader
-        title="Stores Management"
-        description="Manage stores in system."
+        title={t('title')}
+        description={t('description')}
         badge={
           <Button
             nativeButton={false}
             render={
               <Link href="/system/stores/create">
-                <PlusIcon /> Add store
+                <PlusIcon /> {t('addButton')}
               </Link>
             }
           />

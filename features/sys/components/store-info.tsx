@@ -4,15 +4,22 @@ import {
   Utensils,
   Tags,
   User,
+  MapPin,
+  ExternalLink,
 } from 'lucide-react';
 import { ImageDisplay } from '@/components/shared/image-display';
 import { DateDisplay } from '@/components/shared/date-display';
+import { getTranslations } from 'next-intl/server';
 import type { StoreDetailData } from '@/features/sys/queries';
-export function Info({ store }: { store: StoreDetailData }) {
+export async function Info({ store }: { store: StoreDetailData }) {
+  const [t, tCommon] = await Promise.all([
+    getTranslations('SystemStore'),
+    getTranslations('Common'),
+  ]);
   return (
     <section className="rounded-xl border bg-card shadow-sm">
       <div className="border-b p-4">
-        <h2 className="font-semibold">Store Information</h2>
+        <h2 className="font-semibold">{t('infoTitle')}</h2>
       </div>
       <div className="flex items-center gap-4 border-b p-4 bg-muted/10">
         {store?.logoUrl ? (
@@ -35,7 +42,7 @@ export function Info({ store }: { store: StoreDetailData }) {
       </div>
       <div className="divide-y">
         <InfoRow
-          label="Total Admins"
+          label={t('totalAdmins')}
           value={
             <span className="inline-flex items-center gap-1.5">
               <User className="h-4 w-4 text-muted-foreground" />
@@ -44,7 +51,7 @@ export function Info({ store }: { store: StoreDetailData }) {
           }
         />
         <InfoRow
-          label="Total Menus"
+          label={t('totalMenus')}
           value={
             <span className="inline-flex items-center gap-1.5">
               <Utensils className="h-4 w-4 text-muted-foreground" />
@@ -53,7 +60,7 @@ export function Info({ store }: { store: StoreDetailData }) {
           }
         />
         <InfoRow
-          label="Total categories"
+          label={t('totalCategories')}
           value={
             <span className="inline-flex items-center gap-1.5">
               <Tags className="h-4 w-4 text-muted-foreground" />
@@ -62,11 +69,30 @@ export function Info({ store }: { store: StoreDetailData }) {
           }
         />
         <InfoRow
-          label="Store ID"
+          label={t('locationRow')}
+          value={
+            store.locationUrl ? (
+              <a
+                href={store.locationUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-primary hover:underline"
+              >
+                <MapPin className="h-4 w-4 shrink-0" />
+                {t('openInMaps')}
+                <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+              </a>
+            ) : (
+              <span className="text-muted-foreground">{tCommon('notSet')}</span>
+            )
+          }
+        />
+        <InfoRow
+          label={t('storeId')}
           value={<span className="font-mono text-xs">{store.id}</span>}
         />
         <InfoRow
-          label="Created At"
+          label={tCommon('createdAt')}
           value={
             <span className="inline-flex items-center gap-1.5 text-muted-foreground">
               <Calendar className="h-4 w-4" />
@@ -75,7 +101,7 @@ export function Info({ store }: { store: StoreDetailData }) {
           }
         />
         <InfoRow
-          label="Last Updated"
+          label={tCommon('updatedAt')}
           value={<DateDisplay value={store.updatedAt} />}
         />
       </div>

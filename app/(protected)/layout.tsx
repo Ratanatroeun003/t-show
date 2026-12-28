@@ -1,9 +1,11 @@
 import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
 import { ManagementSidebar } from '@/components/layout/mgt-sidebar';
+import { LanguageSwitcher } from '@/components/layout/language-switcher';
 import { auth } from '@/lib/auth';
 import React, { Suspense } from 'react';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { redirect } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
 
 async function ManagementBody({ children }: { children: React.ReactNode }) {
   const session = await auth();
@@ -21,6 +23,7 @@ async function ManagementBody({ children }: { children: React.ReactNode }) {
           <header className="sticky top-0 z-10 flex h-14 items-center gap-4 border-b bg-background px-4 sm:px-6">
             <SidebarTrigger className="-ml-1" />
             <div className="flex-1" />
+            <LanguageSwitcher />
           </header>
           <div className="flex-1 overflow-auto p-4 sm:p-6 lg:p-8">
             <div className="mx-auto max-w-7xl">{children}</div>
@@ -30,16 +33,17 @@ async function ManagementBody({ children }: { children: React.ReactNode }) {
     </TooltipProvider>
   );
 }
-export default function ManagementLayout({
+export default async function ManagementLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const t = await getTranslations('Common');
   return (
     <Suspense
       fallback={
         <p className="flex min-h-screen w-full items-center justify-center">
-          Loading workspace...
+          {t('loadingWorkspace')}
         </p>
       }
     >

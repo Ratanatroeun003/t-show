@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { TableSkeleton } from '@/components/shared/table-skeleton';
+import { getTranslations } from 'next-intl/server';
 async function Content() {
   const user = await requireAdmin();
   if (!user.storeId) notFound();
@@ -18,19 +19,20 @@ async function Content() {
     </section>
   );
 }
-export default function Page() {
+export default async function Page() {
+  const t = await getTranslations('AdminMenu');
   return (
     <main className="space-y-6">
       <PageHeader
-        title="Menus Management"
-        description="Manage all menus in your store"
+        title={t('title')}
+        description={t('description')}
         badge={
           <Button
             nativeButton={false}
             render={
               <Link href="/admin/menu/create">
                 <PlusIcon />
-                Add Menu
+                {t('addButton')}
               </Link>
             }
           />

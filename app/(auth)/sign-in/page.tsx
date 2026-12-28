@@ -4,6 +4,7 @@ import SignInForm from '@/features/auth/components/signin-form';
 import { FormSkeleton } from '@/components/shared/form-skeleton';
 import { LockKeyhole } from 'lucide-react';
 import { Suspense } from 'react';
+import { getTranslations } from 'next-intl/server';
 function getSingleParam(value?: string | string[]) {
   return Array.isArray(value) ? value[0] : value;
 }
@@ -22,12 +23,13 @@ async function Content({
     </section>
   );
 }
-export default function Page({ searchParams }: PageProps<'/sign-in'>) {
+export default async function Page({ searchParams }: PageProps<'/sign-in'>) {
+  const t = await getTranslations('AuthPage');
   return (
     <div className="space-y-6 max-w-sm">
       <PageHeader
-        title="Welcome Back"
-        description="Sign in your account to continue."
+        title={t('welcomeBack')}
+        description={t('subtitle')}
         badge={<LockKeyhole />}
       />
       <Suspense fallback={<FormSkeleton fields={2} />}>

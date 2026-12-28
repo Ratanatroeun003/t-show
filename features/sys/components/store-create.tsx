@@ -3,6 +3,7 @@ import { useRouter } from 'next/navigation';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Loader2, Plus } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -20,6 +21,8 @@ import {
 } from '@/features/sys/schemas/store';
 import { create } from '@/features/sys/actions/store';
 export function Create() {
+  const t = useTranslations('SystemStore');
+  const tCommon = useTranslations('Common');
   const router = useRouter();
   const {
     register,
@@ -41,7 +44,7 @@ export function Create() {
         router.refresh();
       }
     } catch {
-      toast.error('Network error. Please try again.');
+      toast.error(tCommon('networkError'));
     }
   };
   return (
@@ -50,17 +53,32 @@ export function Create() {
         <FieldSet disabled={isSubmitting} className="space-y-4">
           <FieldGroup className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Field>
-              <FieldLabel>Store Name</FieldLabel>
-              <Input placeholder="e.g. Delicious Pizza" {...register('name')} />
+              <FieldLabel>{t('storeName')}</FieldLabel>
+              <Input
+                placeholder={t('storeNamePlaceholder')}
+                {...register('name')}
+              />
               <FieldError>{errors.name?.message}</FieldError>
             </Field>
             <Field>
-              <FieldLabel>Store Slug (URL)</FieldLabel>
-              <Input placeholder="e.g. delicious-pizza" {...register('slug')} />
+              <FieldLabel>{t('slug')}</FieldLabel>
+              <Input
+                placeholder={t('slugPlaceholder')}
+                {...register('slug')}
+              />
               <FieldError>{errors.slug?.message}</FieldError>
             </Field>
             <Field className="md:col-span-2">
-              <FieldLabel>Store Logo</FieldLabel>
+              <FieldLabel>{t('locationLabel')}</FieldLabel>
+              <Input
+                type="url"
+                placeholder={t('locationPlaceholder')}
+                {...register('locationUrl')}
+              />
+              <FieldError>{errors.locationUrl?.message}</FieldError>
+            </Field>
+            <Field className="md:col-span-2">
+              <FieldLabel>{t('storeLogo')}</FieldLabel>
               <Controller
                 control={control}
                 name="logoUrl"
@@ -97,16 +115,17 @@ export function Create() {
         </FieldSet>
         <div className="flex items-center justify-end border-t pt-6 gap-4">
           <Button variant="ghost" type="button" onClick={() => router.back()}>
-            Cancel
+            {tCommon('cancel')}
           </Button>
           <Button type="submit" disabled={isSubmitting}>
             {isSubmitting ? (
               <>
-                <Loader2 className="animate-spin mr-2 h-4 w-4" /> Saving...
+                <Loader2 className="animate-spin mr-2 h-4 w-4" />{' '}
+                {tCommon('saving')}
               </>
             ) : (
               <>
-                <Plus /> Create
+                <Plus /> {tCommon('create')}
               </>
             )}
           </Button>

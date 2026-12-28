@@ -4,6 +4,7 @@ import Create from '@/features/sys/components/user-create';
 import { PageHeader } from '@/components/shared/page-header';
 import { Suspense } from 'react';
 import { FormSkeleton } from '@/components/shared/form-skeleton';
+import { getTranslations } from 'next-intl/server';
 
 async function Content() {
   await requireSuperAdmin();
@@ -14,14 +15,15 @@ async function Content() {
     </section>
   );
 }
-export default function Page() {
+export default async function Page() {
+  const t = await getTranslations('SystemUser');
   return (
     <main className="mx-auto max-w-2xl space-y-6 p-6">
       <PageHeader
-        title="Create User"
-        description="Fill in the information below to create user."
+        title={t('createTitle')}
+        description={t('createDescription')}
         backHref="/system/users"
-        backLabel="Back to user list"
+        backLabel={t('backToList')}
       />
       <Suspense fallback={<FormSkeleton fields={2} />}>
         <Content />

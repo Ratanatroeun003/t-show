@@ -1,11 +1,12 @@
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
+import { getTranslations } from 'next-intl/server';
 
-export function PageHeader({
+export async function PageHeader({
   title,
   description,
   backHref,
-  backLabel = 'ត្រឡប់ក្រោយ',
+  backLabel,
   badge,
 }: {
   title: string;
@@ -14,6 +15,7 @@ export function PageHeader({
   backLabel?: string;
   badge?: React.ReactNode;
 }) {
+  const t = await getTranslations('Common');
   return (
     <div className="space-y-4">
       {backHref && (
@@ -22,7 +24,7 @@ export function PageHeader({
           className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
         >
           <ArrowLeft className="h-4 w-4" />
-          {backLabel}
+          {backLabel ?? t('back')}
         </Link>
       )}
       <div className="flex items-start justify-between gap-4">

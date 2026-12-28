@@ -10,22 +10,27 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { PageHeader } from '@/components/shared/page-header';
-import { getUserList } from '@/features//sys/queries';
+import { getUserList } from '@/features/sys/queries';
 import { Suspense } from 'react';
 import { EmptyState } from '@/components/shared/empty-state';
 import { TableSkeleton } from '@/components/shared/table-skeleton';
+import { getTranslations } from 'next-intl/server';
 async function Content() {
-  const users = await getUserList();
+  const [users, t, tCommon] = await Promise.all([
+    getUserList(),
+    getTranslations('SystemUser'),
+    getTranslations('Common'),
+  ]);
   if (users.length === 0) {
     return (
       <EmptyState
-        title="Do not have user."
+        title={t('emptyTitle')}
         action={
           <Link
-            href="/admin/users/create"
+            href="/system/users/create"
             className="text-xs underline text-primary font-medium"
           >
-            Create first
+            {t('createFirst')}
           </Link>
         }
       />
@@ -36,10 +41,10 @@ async function Content() {
       <Table>
         <TableHeader className="uppercase">
           <TableRow className="bg-muted/50">
-            <TableHead>Name</TableHead>
-            <TableHead>Role</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead>Created At</TableHead>
+            <TableHead>{tCommon('name')}</TableHead>
+            <TableHead>{t('role')}</TableHead>
+            <TableHead>{tCommon('status')}</TableHead>
+            <TableHead>{tCommon('createdAt')}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -53,7 +58,7 @@ async function Content() {
               </TableCell>
               <TableCell>
                 <Badge variant={user.disabled ? 'destructive' : 'default'}>
-                  {user.disabled ? 'Inactive' : 'Active'}
+                  {user.disabled ? tCommon('inactive') : tCommon('active')}
                 </Badge>
               </TableCell>
               <TableCell>
@@ -66,10 +71,11 @@ async function Content() {
     </div>
   );
 }
-export default function List() {
+export default async function List() {
+  const t = await getTranslations('SystemUser');
   return (
     <main className="space-y-6">
-      <PageHeader title="User List" />
+      <PageHeader title={t('listTitle')} />
       <Suspense fallback={<TableSkeleton />}>
         <Content />
       </Suspense>

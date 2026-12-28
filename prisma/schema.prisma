@@ -28,17 +28,21 @@ model User {
 }
 
 model Store {
-  id         String     @id @default(cuid())
-  name       String
-  slug       String     @unique
-  logoUrl    String?
-  logoId     String?
-  isActive   Boolean    @default(true)
-  createdAt  DateTime   @default(now())
-  updatedAt  DateTime   @updatedAt
-  users      User[]
-  categories Category[]
-  menuItems  MenuItem[]
+  id          String     @id @default(cuid())
+  name        String
+  slug        String     @unique
+  logoUrl     String?
+  logoId      String?
+  locationUrl String?
+  phone       String?
+  telegramUrl String?
+  facebookUrl String?
+  isActive    Boolean    @default(true)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  users       User[]
+  categories  Category[]
+  menuItems   MenuItem[]
 }
 
 model Category {

@@ -3,6 +3,7 @@ import { useRouter } from 'next/navigation';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Loader2, Save, Image as ImageIcon } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -22,6 +23,8 @@ import {
 import { update } from '@/features/sys/actions/store';
 import { type storeByIdData } from '@/features/sys/queries';
 export function Update({ id, store }: { id: string; store: storeByIdData }) {
+  const t = useTranslations('SystemStore');
+  const tCommon = useTranslations('Common');
   const router = useRouter();
   const {
     register,
@@ -35,6 +38,7 @@ export function Update({ id, store }: { id: string; store: storeByIdData }) {
       name: store.name,
       logoUrl: store.logoUrl || '',
       logoId: store.logoId || '',
+      locationUrl: store.locationUrl || '',
     },
   });
 
@@ -48,7 +52,7 @@ export function Update({ id, store }: { id: string; store: storeByIdData }) {
         router.refresh();
       }
     } catch {
-      toast.error('Network error. Please try again.');
+      toast.error(tCommon('networkError'));
     }
   };
 
@@ -59,18 +63,33 @@ export function Update({ id, store }: { id: string; store: storeByIdData }) {
           <FieldSet disabled={isSubmitting} className="space-y-6">
             <FieldGroup className="space-y-6">
               <Field>
-                <FieldLabel className="text-base">Store Name</FieldLabel>
+                <FieldLabel className="text-base">{t('storeName')}</FieldLabel>
                 <Input
                   className="h-12"
-                  placeholder="e.g. Delicious Pizza"
+                  placeholder={t('storeNamePlaceholder')}
                   {...register('name')}
                 />
                 <FieldError>{errors.name?.message}</FieldError>
               </Field>
               <Field>
+                <FieldLabel className="text-base">
+                  {t('locationLabel')}
+                </FieldLabel>
+                <Input
+                  type="url"
+                  className="h-12"
+                  placeholder={t('locationPlaceholder')}
+                  {...register('locationUrl')}
+                />
+                <FieldDescription>{t('locationDescription')}</FieldDescription>
+                <FieldError>{errors.locationUrl?.message}</FieldError>
+              </Field>
+              <Field>
                 <div className="flex items-center gap-2 mb-2">
                   <ImageIcon className="h-4 w-4 text-muted-foreground" />
-                  <FieldLabel className="text-base m-0">Store Logo</FieldLabel>
+                  <FieldLabel className="text-base m-0">
+                    {t('storeLogo')}
+                  </FieldLabel>
                 </div>
                 <Controller
                   control={control}
@@ -104,9 +123,7 @@ export function Update({ id, store }: { id: string; store: storeByIdData }) {
                     </div>
                   )}
                 />
-                <FieldDescription>
-                  Upload a clear logo. Recommended size: 512x512px.
-                </FieldDescription>
+                <FieldDescription>{t('storeLogoDescription')}</FieldDescription>
                 <FieldError>{errors.logoUrl?.message}</FieldError>
               </Field>
             </FieldGroup>
@@ -119,7 +136,7 @@ export function Update({ id, store }: { id: string; store: storeByIdData }) {
               disabled={isSubmitting}
               className="text-muted-foreground"
             >
-              Cancel
+              {tCommon('cancel')}
             </Button>
             <Button
               type="submit"
@@ -128,11 +145,12 @@ export function Update({ id, store }: { id: string; store: storeByIdData }) {
             >
               {isSubmitting ? (
                 <>
-                  <Loader2 className="animate-spin mr-2 h-4 w-4" /> Saving...
+                  <Loader2 className="animate-spin mr-2 h-4 w-4" />{' '}
+                  {tCommon('saving')}
                 </>
               ) : (
                 <>
-                  <Save className="mr-2 h-4 w-4" /> Save Changes
+                  <Save className="mr-2 h-4 w-4" /> {tCommon('saveChanges')}
                 </>
               )}
             </Button>

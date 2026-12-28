@@ -1,13 +1,17 @@
 import { getCurrentYear } from '@/lib/utils';
+import { getTranslations } from 'next-intl/server';
 export async function Footer({ name }: { name: string }) {
-  const year = await getCurrentYear();
+  const [year, t] = await Promise.all([
+    getCurrentYear(),
+    getTranslations('Common'),
+  ]);
   return (
     <footer className="border-t py-6 mt-12 bg-muted/20">
       <div className="container mx-auto px-4 flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
         <p>
-          © {year} {name}. All rights reserved.
+          © {year} {name}. {t('allRightsReserved')}
         </p>
-        <p>Powered by Sass Menu</p>
+        <p>{t('poweredBy')}</p>
       </div>
     </footer>
   );

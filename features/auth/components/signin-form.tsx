@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Eye, EyeOff, LogIn } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -19,6 +20,8 @@ import { credentialSignInAction } from '../actions/signin';
 import { Separator } from '@/components/ui/separator';
 import { getSafeDestination } from '@/lib/safe-redirect';
 export default function SignInForm({ callbackUrl }: { callbackUrl?: string }) {
+  const t = useTranslations('AuthPage');
+  const tCommon = useTranslations('Common');
   const [showPassword, setShowPassword] = useState(false);
   const [isRedirecting, startTransition] = useTransition();
   const destination = getSafeDestination(callbackUrl);
@@ -37,10 +40,7 @@ export default function SignInForm({ callbackUrl }: { callbackUrl?: string }) {
   const isPending = isSubmitting || isRedirecting;
   const onSubmit = async (data: signinInput) => {
     try {
-      const { error, success } = await credentialSignInAction(
-        data,
-        callbackUrl,
-      );
+      const { error, success } = await credentialSignInAction(data);
       if (error) {
         toast.error(error);
         return;
@@ -52,7 +52,7 @@ export default function SignInForm({ callbackUrl }: { callbackUrl?: string }) {
         });
       }
     } catch (err) {
-      toast.error('Something went wrong. Please check your connection.');
+      toast.error(tCommon('networkError'));
       console.error(err);
     }
   };
@@ -66,11 +66,11 @@ export default function SignInForm({ callbackUrl }: { callbackUrl?: string }) {
                 htmlFor="username"
                 className="mb-2 text-sm font-semibold"
               >
-                Username
+                {t('username')}
               </FieldLabel>
               <Input
                 id="username"
-                placeholder="Enter your username"
+                placeholder={t('usernamePlaceholder')}
                 autoComplete="username"
                 aria-invalid={!!errors.username}
                 spellCheck={false}
@@ -82,14 +82,14 @@ export default function SignInForm({ callbackUrl }: { callbackUrl?: string }) {
             </Field>
             <Field>
               <FieldLabel htmlFor="password" className="text-sm font-semibold">
-                Password
+                {t('password')}
               </FieldLabel>
               <div className="relative">
                 <Input
                   id="password"
                   autoComplete="current-password"
                   type={showPassword ? 'text' : 'password'}
-                  placeholder="Enter your password"
+                  placeholder={t('passwordPlaceholder')}
                   aria-invalid={!!errors.password}
                   {...register('password')}
                   className="h-11 pr-11 rounded-md"
@@ -98,7 +98,7 @@ export default function SignInForm({ callbackUrl }: { callbackUrl?: string }) {
                   type="button"
                   variant="ghost"
                   size="icon"
-                  aria-label={showPassword ? 'Hide Password' : 'Show Password'}
+                  aria-label={showPassword ? t('hidePassword') : t('showPassword')}
                   onClick={() => setShowPassword((prev) => !prev)}
                   className="absolute inset-y-0 right-1 my-auto"
                 >
@@ -119,10 +119,10 @@ export default function SignInForm({ callbackUrl }: { callbackUrl?: string }) {
             className="w-full h-11 cursor-pointer"
           >
             {isPending ? (
-              <>Signing in...</>
+              <>{t('signingIn')}</>
             ) : (
               <>
-                <LogIn /> Sign in
+                <LogIn /> {t('signIn')}
               </>
             )}
           </Button>

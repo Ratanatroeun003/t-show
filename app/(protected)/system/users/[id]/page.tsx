@@ -10,6 +10,7 @@ import { User } from 'lucide-react';
 import { ChangeStore } from '@/features/sys/components/user-store-change';
 import { ChangePassword } from '@/features/sys/components/user-change-password';
 import { ToggleStatusButton } from '@/features/sys/components/user-toggle-status';
+import { getTranslations } from 'next-intl/server';
 interface PageProp {
   params: Promise<{ id: string }>;
 }
@@ -36,14 +37,15 @@ async function Content({ params }: PageProp) {
     </section>
   );
 }
-export default function Page({ params }: PageProp) {
+export default async function Page({ params }: PageProp) {
+  const t = await getTranslations('SystemUser');
   return (
     <main className="mx-auto max-w-xl space-y-6">
       <PageHeader
-        title="User information"
-        description="Information & Actions"
+        title={t('detailTitle')}
+        description={t('detailDescription')}
         backHref="/system/users"
-        backLabel="Back to list"
+        backLabel={t('backToList')}
         badge={<User />}
       />
       <Suspense fallback={<FormSkeleton fields={6} />}>

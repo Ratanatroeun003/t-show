@@ -2,6 +2,7 @@
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { Power } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import {
@@ -24,6 +25,8 @@ export function ToggleStatusButton({
   userId: string;
   disabled: boolean;
 }) {
+  const t = useTranslations('SystemUser');
+  const tCommon = useTranslations('Common');
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [open, setOpen] = useState(false);
@@ -40,7 +43,7 @@ export function ToggleStatusButton({
         setOpen(false);
         router.refresh();
       } catch {
-        toast.error('បរាជ័យ');
+        toast.error(tCommon('failed'));
       }
     });
   }
@@ -56,10 +59,10 @@ export function ToggleStatusButton({
             <Power className="h-5 w-5" />
             <div className="text-left">
               <p className="font-medium">
-                {disabled ? 'Enable Account' : 'Disable Account'}
+                {disabled ? t('enableAccount') : t('disableAccount')}
               </p>
               <p className="text-xs opacity-80">
-                {disabled ? 'Allow sign-in access' : 'Block sign-in access'}
+                {disabled ? t('enableAccountDesc') : t('disableAccountDesc')}
               </p>
             </div>
           </Button>
@@ -68,17 +71,17 @@ export function ToggleStatusButton({
       <AlertDialogContent className={'max-w-xs rounded-md'}>
         <AlertDialogHeader>
           <AlertDialogTitle>
-            {disabled ? 'Enable Account ?' : 'Disable Account ?'}
+            {disabled ? t('enableConfirmTitle') : t('disableConfirmTitle')}
           </AlertDialogTitle>
           <AlertDialogDescription>
-            {disabled
-              ? 'This account will be able to sign-in again.'
-              : 'This account will not longer be able to sign-in'}
+            {disabled ? t('enableConfirmDesc') : t('disableConfirmDesc')}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction onClick={handleToggle}>Confirm</AlertDialogAction>
+          <AlertDialogCancel>{tCommon('cancel')}</AlertDialogCancel>
+          <AlertDialogAction onClick={handleToggle}>
+            {tCommon('confirm')}
+          </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

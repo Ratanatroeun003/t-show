@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { AlertCircle } from 'lucide-react';
 
@@ -11,6 +12,7 @@ export default function Error({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const t = useTranslations('Common');
   useEffect(() => {
     console.error(error);
   }, [error]);
@@ -21,15 +23,14 @@ export default function Error({
       </div>
       <div className="space-y-2">
         <h2 className="text-2xl font-bold tracking-tight">
-          Something went wrong!
+          {t('errorTitle')}
         </h2>
         <p className="text-muted-foreground max-w-md text-sm">
-          An unexpected error has occurred. Please try again or contact support
-          if the problem persists.
+          {t('errorDescription')}
         </p>
       </div>
       <Button onClick={() => reset()} size="lg">
-        Try again
+        {t('tryAgain')}
       </Button>
     </div>
   );

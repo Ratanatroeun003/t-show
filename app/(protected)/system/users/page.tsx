@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { Plus } from 'lucide-react';
 import { TableSkeleton } from '@/components/shared/table-skeleton';
+import { getTranslations } from 'next-intl/server';
 async function Content() {
   await requireSuperAdmin();
   return (
@@ -14,19 +15,20 @@ async function Content() {
     </section>
   );
 }
-export default function Page() {
+export default async function Page() {
+  const t = await getTranslations('SystemUser');
   return (
     <main className="space-y-6">
       <PageHeader
-        title="Users Management"
-        description="Manage users in system."
+        title={t('title')}
+        description={t('description')}
         badge={
           <Button
             nativeButton={false}
             render={
               <Link href="/system/users/create">
                 <Plus />
-                Add User
+                {t('addButton')}
               </Link>
             }
           />

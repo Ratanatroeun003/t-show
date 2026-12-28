@@ -16,18 +16,23 @@ import { Store } from 'lucide-react';
 import { EmptyState } from '@/components/shared/empty-state';
 import { PageHeader } from '@/components/shared/page-header';
 import { TableSkeleton } from '@/components/shared/table-skeleton';
+import { getTranslations } from 'next-intl/server';
 async function Content() {
-  const stores = await getStoreList();
+  const [stores, t, tCommon] = await Promise.all([
+    getStoreList(),
+    getTranslations('SystemStore'),
+    getTranslations('Common'),
+  ]);
   return (
     <div className="border rounded-md bg-card shadow-sm overflow-hidden">
       <Table>
         <TableHeader className="uppercase text-xs font-semibold text-muted-foreground tracking-wider">
           <TableRow>
-            <TableHead>Logo</TableHead>
-            <TableHead>Store Name</TableHead>
+            <TableHead>{t('logo')}</TableHead>
+            <TableHead>{t('storeName')}</TableHead>
             <TableHead>Slug</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead>Created At</TableHead>
+            <TableHead>{tCommon('status')}</TableHead>
+            <TableHead>{tCommon('createdAt')}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -35,9 +40,16 @@ async function Content() {
             <TableRow>
               <TableCell colSpan={5} className="py-10 text-center">
                 <EmptyState
-                  title="No stores found"
-                  description="Get started by creating a new store in the system."
-                  action={<Link href="/system/stores/create" />}
+                  title={t('emptyTitle')}
+                  description={t('emptyDescription')}
+                  action={
+                    <Link
+                      href="/system/stores/create"
+                      className="text-xs underline text-primary font-medium"
+                    >
+                      {t('createFirst')}
+                    </Link>
+                  }
                 />
               </TableCell>
             </TableRow>
@@ -70,7 +82,7 @@ async function Content() {
                 </TableCell>
                 <TableCell>
                   <Badge variant={store.isActive ? 'default' : 'destructive'}>
-                    {store.isActive ? 'Active' : 'Inactive'}
+                    {store.isActive ? tCommon('active') : tCommon('inactive')}
                   </Badge>
                 </TableCell>
                 <TableCell>
@@ -84,10 +96,11 @@ async function Content() {
     </div>
   );
 }
-export default function List() {
+export default async function List() {
+  const t = await getTranslations('SystemStore');
   return (
     <>
-      <PageHeader title="List of stores" />
+      <PageHeader title={t('listTitle')} />
       <Suspense fallback={<TableSkeleton />}>
         <Content />
       </Suspense>

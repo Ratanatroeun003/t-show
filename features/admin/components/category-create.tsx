@@ -3,6 +3,7 @@ import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Loader2, Tag, Check } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -19,6 +20,8 @@ import {
 } from '@/features/admin/schemas/category';
 import { create } from '@/features/admin/actions/category';
 export default function Create() {
+  const t = useTranslations('AdminCategory');
+  const tCommon = useTranslations('Common');
   const router = useRouter();
   const {
     register,
@@ -38,7 +41,7 @@ export default function Create() {
         router.push('/admin/category');
       }
     } catch {
-      toast.error('Error while connecting. Please check your internet.');
+      toast.error(tCommon('connectionError'));
     }
   };
   return (
@@ -48,7 +51,7 @@ export default function Create() {
           <FieldGroup>
             <Field className="space-y-2">
               <FieldLabel htmlFor="name" className="text-sm font-medium">
-                Category Name
+                {t('nameLabel')}
               </FieldLabel>
               <div className="relative">
                 <Tag className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -56,7 +59,7 @@ export default function Create() {
                   id="name"
                   autoFocus
                   autoComplete="off"
-                  placeholder="e.g. Drinks, Desserts..."
+                  placeholder={t('namePlaceholder')}
                   aria-invalid={!!errors.name}
                   {...register('name')}
                   className={`h-11 rounded-xl pl-10 pr-3 transition-shadow focus-visible:ring-4 focus-visible:ring-primary/10 ${
@@ -80,18 +83,18 @@ export default function Create() {
               variant="ghost"
               onClick={() => router.back()}
             >
-              Cancel
+              {tCommon('cancel')}
             </Button>
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Saving...
+                  {tCommon('saving')}
                 </>
               ) : (
                 <>
                   <Check className="mr-2 h-4 w-4" />
-                  Create
+                  {tCommon('create')}
                 </>
               )}
             </Button>

@@ -2,6 +2,7 @@
 'use client';
 
 import { useState, useTransition } from 'react';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { useRouter } from 'next/navigation';
 import {
@@ -31,6 +32,7 @@ export function DeleteConfirmDialog({
   description,
   onDelete,
 }: DeleteConfirmDialogProps) {
+  const t = useTranslations('Common');
   const [open, setOpen] = useState(false);
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -48,7 +50,7 @@ export function DeleteConfirmDialog({
         }
       } catch (error) {
         console.error('Delete failed:', error);
-        toast.error('មានបញ្ហាក្នុងការតភ្ជាប់។ សូមព្យាយាមម្តងទៀត។');
+        toast.error(t('connectionError'));
       }
     });
   };
@@ -56,7 +58,6 @@ export function DeleteConfirmDialog({
   return (
     <AlertDialog
       open={open}
-      // មិនឲ្យបិទ dialog ពេលកំពុងលុប
       onOpenChange={(next) => !isPending && setOpen(next)}
     >
       <AlertDialogTrigger
@@ -64,7 +65,7 @@ export function DeleteConfirmDialog({
           <Button
             variant="ghost"
             size="icon"
-            aria-label="Delete"
+            aria-label={t('delete')}
             className="size-8 rounded-lg text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
           >
             <Trash2 className="size-4" />
@@ -74,7 +75,6 @@ export function DeleteConfirmDialog({
 
       <AlertDialogContent className="gap-0 overflow-hidden rounded-2xl p-0 sm:max-w-md">
         <div className="flex gap-4 p-6">
-          {/* Icon ព្រមាន */}
           <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-destructive/10 ring-8 ring-destructive/5">
             <TriangleAlert className="size-5 text-destructive" />
           </div>
@@ -91,7 +91,7 @@ export function DeleteConfirmDialog({
 
         <AlertDialogFooter className="flex-col-reverse gap-2 border-t bg-muted/40 px-6 py-4 sm:flex-row sm:justify-end">
           <AlertDialogCancel disabled={isPending} className="rounded-lg">
-            Cancel
+            {t('cancel')}
           </AlertDialogCancel>
           <AlertDialogAction
             variant="destructive"
@@ -105,10 +105,10 @@ export function DeleteConfirmDialog({
             {isPending ? (
               <>
                 <Loader2 className="size-4 animate-spin" />
-                Deleting
+                {t('deleting')}
               </>
             ) : (
-              'Delete'
+              t('delete')
             )}
           </AlertDialogAction>
         </AlertDialogFooter>

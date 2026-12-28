@@ -7,6 +7,7 @@ import {
   type ChangePasswordInput,
 } from '@/features/sys/schemas/user';
 import { KeyRound, Loader2 } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -22,6 +23,8 @@ import { FieldSet, Field, FieldLabel, FieldError } from '@/components/ui/field';
 import { changePassword } from '@/features/sys/actions/user';
 import { Separator } from '@/components/ui/separator';
 export function ChangePassword({ userId }: { userId: string }) {
+  const t = useTranslations('SystemUser');
+  const tCommon = useTranslations('Common');
   const [open, setOpen] = useState(false);
   const {
     register,
@@ -46,7 +49,7 @@ export function ChangePassword({ userId }: { userId: string }) {
       setOpen(false);
       reset();
     } catch {
-      toast.error('Connection error. Please try again.');
+      toast.error(tCommon('connectionError'));
     }
   };
   function handleOpenChange(next: boolean) {
@@ -65,9 +68,9 @@ export function ChangePassword({ userId }: { userId: string }) {
           >
             <KeyRound className="h-5 w-5 text-amber-600" />
             <div className="text-left">
-              <p className="font-medium">Change Password</p>
+              <p className="font-medium">{t('changePassword')}</p>
               <p className="text-xs text-muted-foreground">
-                Set a new password for this user
+                {t('changePasswordDesc')}
               </p>
             </div>
           </Button>
@@ -75,15 +78,15 @@ export function ChangePassword({ userId }: { userId: string }) {
       />
       <DialogContent className={'max-w-xs rounded-md'}>
         <DialogHeader>
-          <DialogTitle>Change Password</DialogTitle>
+          <DialogTitle>{t('changePassword')}</DialogTitle>
           <DialogDescription>
-            Setting a new password will require the user to sign in again.
+            {t('changePasswordDialogDesc')}
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 pt-4">
           <FieldSet disabled={isSubmitting}>
             <Field>
-              <FieldLabel>New Password</FieldLabel>
+              <FieldLabel>{t('newPassword')}</FieldLabel>
               <Input
                 type="password"
                 placeholder="••••••••"
@@ -92,7 +95,7 @@ export function ChangePassword({ userId }: { userId: string }) {
               <FieldError>{errors.password?.message}</FieldError>
             </Field>
             <Field>
-              <FieldLabel>Confirm Password</FieldLabel>
+              <FieldLabel>{t('confirmPassword')}</FieldLabel>
               <Input
                 type="password"
                 placeholder="••••••••"
@@ -105,10 +108,11 @@ export function ChangePassword({ userId }: { userId: string }) {
           <Button type="submit" disabled={isSubmitting} className="w-full">
             {isSubmitting ? (
               <>
-                <Loader2 className="animate-spin mr-2 h-4 w-4" /> Saving...
+                <Loader2 className="animate-spin mr-2 h-4 w-4" />{' '}
+                {tCommon('saving')}
               </>
             ) : (
-              'Save Password'
+              t('savePassword')
             )}
           </Button>
         </form>

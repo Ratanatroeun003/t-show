@@ -5,6 +5,7 @@ import { getCateById } from '@/features/admin/queries';
 import { requireAdmin } from '@/lib/auth-helper';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
+import { getTranslations } from 'next-intl/server';
 interface PageProp {
   params: Promise<{ id: string }>;
 }
@@ -22,14 +23,15 @@ async function Content({ params }: PageProp) {
     </section>
   );
 }
-export default function Page({ params }: PageProp) {
+export default async function Page({ params }: PageProp) {
+  const t = await getTranslations('AdminCategory');
   return (
     <main className="space-y-6">
       <PageHeader
         backHref="/admin/category"
-        backLabel="Back to category list"
-        title="Edit Category"
-        description="Update category information."
+        backLabel={t('backToList')}
+        title={t('editTitle')}
+        description={t('editDescription')}
       />
       <Suspense fallback={<FormSkeleton fields={4} />}>
         <Content params={params} />

@@ -2,9 +2,11 @@
 
 import { useState } from 'react';
 import { signOut } from 'next-auth/react';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 export function SignOutButton() {
+  const t = useTranslations('AuthPage');
   const [isSigningOut, setIsSigningOut] = useState(false);
   const handleSignOut = async () => {
     if (isSigningOut) return;
@@ -13,7 +15,7 @@ export function SignOutButton() {
       await signOut({ redirectTo: '/sign-in' });
     } catch (error) {
       console.error('Sign out failed:', error);
-      toast.error('Failed to sign out. Please try again.');
+      toast.error(t('signOutFailed'));
       setIsSigningOut(false);
     }
   };
@@ -25,7 +27,7 @@ export function SignOutButton() {
       onClick={handleSignOut}
       className="cursor-pointer"
     >
-      {isSigningOut ? 'Signing out...' : 'Sign Out'}
+      {isSigningOut ? t('signingOut') : t('signOut')}
     </Button>
   );
 }

@@ -3,19 +3,37 @@
 import { prisma } from '@/lib/prisma';
 import { requireAdmin } from '@/lib/auth-helper';
 import { menuSchema, updateSchema, type UpdateMenuInput, type MenuInput } from '@/features/admin/schemas/menu';
-import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library';
+import { Prisma } from '@prisma/client';
 import { cloudinary } from '@/lib/cloudinary'
 import { MAX_MENU_ITEMS } from '@/lib/constants';
 import { notFound } from 'next/navigation';
-import { revalidateTag } from 'next/cache';
+import { updateTag } from 'next/cache';
 import { TAGS } from '@/lib/cache-tag';
+
+async function isPublicIdUsedElsewhere(publicId: string, excludeMenuId?: string) {
+    const [otherMenu, otherStore] = await Promise.all([
+        prisma.menuItem.findFirst({
+            where: {
+                imagePublicId: publicId,
+                ...(excludeMenuId ? { NOT: { id: excludeMenuId } } : {}),
+            },
+            select: { id: true },
+        }),
+        prisma.store.findFirst({
+            where: { logoId: publicId },
+            select: { id: true },
+        }),
+    ]);
+    return Boolean(otherMenu || otherStore);
+}
+
 export async function create(data: MenuInput) {
     const user = await requireAdmin();
     if (!user.storeId || !user.store) notFound()
     try {
         const validated = menuSchema.safeParse(data);
         if (!validated.success) return { error: validated.error.issues[0].message };
-        const [menuExist, cateExist, count] = await Promise.all([
+        const [menuExist, cateExist, count, imageInUse] = await Promise.all([
             prisma.menuItem.findFirst({
                 where: {
                     name: validated.data.name,
@@ -33,7 +51,8 @@ export async function create(data: MenuInput) {
             }),
             prisma.menuItem.count({
                 where: { storeId: user.storeId },
-            })
+            }),
+            isPublicIdUsedElsewhere(validated.data.imagePublicId),
 
         ])
         if (menuExist) {
@@ -41,6 +60,9 @@ export async function create(data: MenuInput) {
         }
         if (!cateExist) {
             return { error: 'Invalid category selected.' };
+        }
+        if (imageInUse) {
+            return { error: 'Invalid image asset.' };
         }
         if (count >= MAX_MENU_ITEMS) {
             return {
@@ -61,7 +83,7 @@ export async function create(data: MenuInput) {
             });
         }
         catch (err) {
-            if (err instanceof PrismaClientKnownRequestError && err.code === 'P2002') {
+            if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
                 return { error: 'Menu item with this name already exists.' };
             }
             throw err;
@@ -74,7 +96,7 @@ export async function create(data: MenuInput) {
                 console.error('Failed to remove temp_upload tag from Cloudinary image:', err);
             }
         }
-        revalidateTag(TAGS.store(user.store.slug), 'max')
+        updateTag(TAGS.store(user.store.slug))
         return { success: 'Menu created successfully!' };
     } catch (error) {
         console.error(error);
@@ -88,7 +110,7 @@ export async function update(id: string, data: UpdateMenuInput) {
     try {
         const validated = updateSchema.safeParse(data);
         if (!validated.success) return { error: validated.error.issues[0].message };
-        const [menuExist, cateExist, nameExist] = await Promise.all([
+        const [menuExist, cateExist, nameExist, imageInUse] = await Promise.all([
             prisma.menuItem.findFirst({
                 where: { id, storeId: user.storeId },
                 select: { imagePublicId: true }
@@ -107,14 +129,18 @@ export async function update(id: string, data: UpdateMenuInput) {
                     NOT: { id }
                 },
                 select: { id: true }
-            })
+            }),
+            isPublicIdUsedElsewhere(validated.data.imagePublicId, id),
         ])
         if (!menuExist) return { error: 'Menu item not found.' };
         if (!cateExist) return { error: 'Invalid category selected.' }
         if (nameExist) return { error: 'Menu item with this name already exists.' };
+        if (imageInUse && validated.data.imagePublicId !== menuExist.imagePublicId) {
+            return { error: 'Invalid image asset.' };
+        }
         try {
             await prisma.menuItem.update({
-                where: { id },
+                where: { id, storeId: user.storeId },
                 data: {
                     name: validated.data.name,
                     price: validated.data.price,
@@ -126,14 +152,15 @@ export async function update(id: string, data: UpdateMenuInput) {
                 },
             });
         } catch (err) {
-            if (err instanceof PrismaClientKnownRequestError && err.code === 'P2002') {
+            if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
                 return { error: 'Menu item with this name already exists.' };
             }
             throw err;
         }
         if (
             menuExist.imagePublicId &&
-            menuExist.imagePublicId !== validated.data.imagePublicId
+            menuExist.imagePublicId !== validated.data.imagePublicId &&
+            !(await isPublicIdUsedElsewhere(menuExist.imagePublicId))
         ) {
             try {
                 await cloudinary.uploader.destroy(menuExist.imagePublicId);
@@ -148,7 +175,7 @@ export async function update(id: string, data: UpdateMenuInput) {
                 console.error('Failed to remove temp tag:', error);
             }
         }
-        revalidateTag(TAGS.store(user.store.slug), 'max')
+        updateTag(TAGS.store(user.store.slug))
         return { success: 'Menu item updated successfully!' };
     } catch (error) {
         console.error('Update menu error:', error);
@@ -168,16 +195,19 @@ export async function remove(id: string) {
             return { error: 'Menu item not found.' };
         }
         await prisma.menuItem.delete({
-            where: { id },
+            where: { id, storeId: user.storeId },
         });
-        if (menuExist.imagePublicId) {
+        if (
+            menuExist.imagePublicId &&
+            !(await isPublicIdUsedElsewhere(menuExist.imagePublicId))
+        ) {
             try {
                 await cloudinary.uploader.destroy(menuExist.imagePublicId);
             } catch (cloudinaryError) {
                 console.error('Failed to delete image from Cloudinary:', cloudinaryError);
             }
         }
-        revalidateTag(TAGS.store(user.store.slug), 'max')
+        updateTag(TAGS.store(user.store.slug))
         return { success: 'Menu deleted successfully!' };
     } catch (error) {
         console.error('Failed to delete menu:', error);

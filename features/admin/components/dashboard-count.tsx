@@ -1,5 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { FolderKanban, User, Utensils } from 'lucide-react';
+import { getTranslations } from 'next-intl/server';
 import React from 'react';
 interface PageProp {
   data:
@@ -10,24 +11,25 @@ interface PageProp {
       }
     | undefined;
 }
-const Count = ({ data }: PageProp) => {
+const Count = async ({ data }: PageProp) => {
+  const t = await getTranslations('AdminDashboard');
   const state = [
     {
-      title: 'Total Users',
+      title: t('totalUsers'),
       value: data?.users || 0,
-      desc: 'Store admins & staff',
+      desc: t('totalUsersDesc'),
       icon: User,
     },
     {
-      title: 'Total Categories',
+      title: t('totalCategories'),
       value: data?.categories || 0,
-      desc: 'Menu sections & groups',
+      desc: t('totalCategoriesDesc'),
       icon: FolderKanban,
     },
     {
-      title: 'Total Menus',
+      title: t('totalMenus'),
       value: data?.menuItems || 0,
-      desc: 'Active & hidden menu items',
+      desc: t('totalMenusDesc'),
       icon: Utensils,
     },
   ];

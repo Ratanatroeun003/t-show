@@ -3,6 +3,7 @@ import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Loader2, Save } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { type CateByIdData } from '@/features/admin/queries';
 import { Button } from '@/components/ui/button';
@@ -20,6 +21,8 @@ import {
 } from '@/features/admin/schemas/category';
 import { update } from '@/features/admin/actions/category';
 export default function Edit({ category }: { category: CateByIdData }) {
+  const t = useTranslations('AdminCategory');
+  const tCommon = useTranslations('Common');
   const router = useRouter();
   const {
     register,
@@ -33,7 +36,7 @@ export default function Edit({ category }: { category: CateByIdData }) {
   });
   const onSubmit = async (data: CategoryInput) => {
     if (!isDirty) {
-      toast.info('No change.');
+      toast.info(tCommon('noChange'));
       return;
     }
     try {
@@ -47,7 +50,7 @@ export default function Edit({ category }: { category: CateByIdData }) {
         router.push('/admin/category');
       }
     } catch {
-      toast.error('Network error. Please try again.');
+      toast.error(tCommon('networkError'));
     }
   };
   return (
@@ -57,11 +60,11 @@ export default function Edit({ category }: { category: CateByIdData }) {
           <FieldGroup className="space-y-5">
             <Field>
               <FieldLabel htmlFor="name" className="mb-2 text-sm font-medium">
-                Category Name
+                {t('nameLabel')}
               </FieldLabel>
               <Input
                 id="name"
-                placeholder="e.g. Beverages, Fast Food..."
+                placeholder={t('editPlaceholder')}
                 aria-invalid={!!errors.name}
                 {...register('name')}
                 className={`h-11 rounded-lg px-3 transition-all focus-visible:ring-2 focus-visible:ring-primary/20 ${
@@ -75,18 +78,18 @@ export default function Edit({ category }: { category: CateByIdData }) {
           </FieldGroup>
           <div className="flex justify-end gap-1.5 border-t pt-6">
             <Button type="button" variant="ghost" onClick={() => router.back()}>
-              Cancel
+              {tCommon('cancel')}
             </Button>
             <Button type="submit" disabled={!isDirty}>
               {isSubmitting ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Saving...
+                  {tCommon('saving')}
                 </>
               ) : (
                 <>
                   <Save />
-                  Save Changes
+                  {tCommon('saveChanges')}
                 </>
               )}
             </Button>

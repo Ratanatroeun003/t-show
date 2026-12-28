@@ -5,6 +5,7 @@ import { getMenuById, getCateSelect } from '@/features/admin/queries';
 import { PageHeader } from '@/components/shared/page-header';
 import { Suspense } from 'react';
 import { FormSkeleton } from '@/components/shared/form-skeleton';
+import { getTranslations } from 'next-intl/server';
 interface PageProp {
   params: Promise<{ id: string }>;
 }
@@ -23,14 +24,15 @@ async function Content({ params }: PageProp) {
     </section>
   );
 }
-export default function Page({ params }: PageProp) {
+export default async function Page({ params }: PageProp) {
+  const t = await getTranslations('AdminMenu');
   return (
     <main>
       <PageHeader
-        title="Edit Menu"
-        description="Update menu information"
+        title={t('editTitle')}
+        description={t('editDescription')}
         backHref="/admin/menu"
-        backLabel="Back to menus list"
+        backLabel={t('backToList')}
       />
       <Suspense fallback={<FormSkeleton fields={6} />}>
         <Content params={params} />

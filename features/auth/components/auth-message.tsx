@@ -1,7 +1,32 @@
 // features/auth/components/auth-message.tsx
+import { getTranslations } from 'next-intl/server';
 import { AUTH_MESSAGES } from '../message';
-export function AuthMessage({ reason }: { reason?: string }) {
-  const message = reason ? AUTH_MESSAGES[reason] : null;
+
+const TRANSLATED_REASONS = new Set([
+  'expired',
+  'session-expired',
+  'disabled',
+  'revoked',
+  'no-store',
+  'store-inactive',
+  'unauthorized',
+]);
+
+export async function AuthMessage({ reason }: { reason?: string }) {
+  if (!reason || !Object.hasOwn(AUTH_MESSAGES, reason)) return null;
+  const t = await getTranslations('AuthPage.messages');
+  const message = TRANSLATED_REASONS.has(reason)
+    ? t(
+        reason as
+          | 'expired'
+          | 'session-expired'
+          | 'disabled'
+          | 'revoked'
+          | 'no-store'
+          | 'store-inactive'
+          | 'unauthorized',
+      )
+    : AUTH_MESSAGES[reason];
   if (!message) return null;
   return (
     <div

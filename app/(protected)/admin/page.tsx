@@ -6,6 +6,7 @@ import { notFound } from 'next/navigation';
 import Count from '@/features/admin/components/dashboard-count';
 import Recent from '@/features/admin/components/dashboard-recent';
 import { PageHeader } from '@/components/shared/page-header';
+import { getTranslations } from 'next-intl/server';
 async function Content() {
   const user = await requireAdmin();
   if (!user.storeId) notFound();
@@ -18,10 +19,11 @@ async function Content() {
     </section>
   );
 }
-export default function Page() {
+export default async function Page() {
+  const t = await getTranslations('AdminDashboard');
   return (
     <main className="space-y-6">
-      <PageHeader title="System sumarized" />
+      <PageHeader title={t('title')} />
       <Suspense fallback={<DashboardSkeleton tableRows={5} />}>
         <Content />
       </Suspense>

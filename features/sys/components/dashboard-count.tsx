@@ -3,31 +3,35 @@ import { getCount } from '@/features/sys/queries';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { FolderKanban, Store, User, UtensilsCrossed } from 'lucide-react';
 import { PageHeader } from '@/components/shared/page-header';
+import { getTranslations } from 'next-intl/server';
 const Content = async () => {
-  const counts = await getCount();
+  const [counts, t] = await Promise.all([
+    getCount(),
+    getTranslations('SystemDashboard'),
+  ]);
   const state = [
     {
-      title: 'Total Stores',
+      title: t('totalStores'),
       value: counts.stores,
-      desc: 'Active & Inactive Store',
+      desc: t('totalStoresDesc'),
       icon: Store,
     },
     {
-      title: 'Total Users',
+      title: t('totalUsers'),
       value: counts.users,
-      desc: 'Admins & SuperAdmin',
+      desc: t('totalUsersDesc'),
       icon: User,
     },
     {
-      title: 'Total Categories',
+      title: t('totalCategories'),
       value: counts.categories,
-      desc: 'Food & Drink...',
+      desc: t('totalCategoriesDesc'),
       icon: FolderKanban,
     },
     {
-      title: 'Total Menus',
+      title: t('totalMenus'),
       value: counts.menuItems,
-      desc: 'Published digital menus',
+      desc: t('totalMenusDesc'),
       icon: UtensilsCrossed,
     },
   ];
@@ -51,11 +55,15 @@ const Content = async () => {
   );
 };
 
-export default function Count() {
+export default async function Count() {
+  const [t, tCommon] = await Promise.all([
+    getTranslations('SystemDashboard'),
+    getTranslations('Common'),
+  ]);
   return (
     <>
-      <PageHeader title="System sumarized" />
-      <Suspense fallback={<p>Loading...</p>}>
+      <PageHeader title={t('title')} />
+      <Suspense fallback={<p>{tCommon('loading')}</p>}>
         <Content />
       </Suspense>
     </>

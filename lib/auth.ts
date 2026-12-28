@@ -1,5 +1,4 @@
 import NextAuth from 'next-auth';
-import { PrismaAdapter } from '@auth/prisma-adapter';
 import Credentials from 'next-auth/providers/credentials';
 import bcrypt from 'bcryptjs';
 import { prisma } from '@/lib/prisma';
@@ -8,7 +7,6 @@ import authConfig from '@/auth.config';
 const DUMMY_HASH = '$2a$10$BFTUTw6nk6yHE8chf5GrReihBtuMv2kHq0XQqTZvABKZpzgAEby2u';
 export const { handlers, signIn, signOut, auth } = NextAuth({
   ...authConfig,
-  adapter: PrismaAdapter(prisma),
   debug: process.env.NODE_ENV === 'development',
   session: {
     strategy: 'jwt',
@@ -49,13 +47,12 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             store: { select: { isActive: true } },
           }
         })
-        if (!user || user.disabled) return null
-        if (user.role === 'ADMIN' && (!user.storeId || !user.store?.isActive)) return null
         const isValid = await bcrypt.compare(
           password,
           user?.password ?? DUMMY_HASH
         );
-        if (!isValid) return null
+        if (!user || user.disabled || !isValid) return null
+        if (user.role === 'ADMIN' && (!user.storeId || !user.store?.isActive)) return null
         return {
           id: user.id,
           username: user.username,

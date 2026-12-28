@@ -4,8 +4,7 @@ import { signinSchema, signinInput } from '@/features/auth/auth.schema';
 import { AuthError } from 'next-auth';
 import { signInLimiter, } from '@/lib/rate-limit';
 import { getClientIp } from '@/lib/get-ip';
-import { getSafeDestination } from '@/lib/safe-redirect';
-export const credentialSignInAction = async (values: signinInput, callbackUrl?: string) => {
+export const credentialSignInAction = async (values: signinInput) => {
   const parsed = signinSchema.safeParse(values);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   try {

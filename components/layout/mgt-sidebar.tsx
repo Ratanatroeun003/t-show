@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { User, Store } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import {
   MdOutlineMenuBook,
   MdDashboard,
@@ -35,20 +36,21 @@ interface SidebarProps {
   };
 }
 export function ManagementSidebar({ user }: SidebarProps) {
+  const t = useTranslations('Sidebar');
   const isSuperAdmin = user.role === 'SUPER_ADMIN';
   const isAdmin = user.role === 'ADMIN';
 
   const managementItems: NavItem[] = isSuperAdmin
     ? [
         {
-          title: 'System Overview',
+          title: t('systemOverview'),
           href: '/system',
           icon: MdDashboard,
         },
       ]
     : [
         {
-          title: 'Dashboard',
+          title: t('dashboard'),
           href: '/admin',
           icon: MdDashboard,
         },
@@ -56,12 +58,12 @@ export function ManagementSidebar({ user }: SidebarProps) {
 
   const storeItems: NavItem[] = [
     {
-      title: 'Menus',
+      title: t('menus'),
       href: '/admin/menu',
       icon: MdOutlineMenuBook,
     },
     {
-      title: 'Categories',
+      title: t('categories'),
       href: '/admin/category',
       icon: MdCategory,
     },
@@ -69,12 +71,12 @@ export function ManagementSidebar({ user }: SidebarProps) {
 
   const systemItems: NavItem[] = [
     {
-      title: 'Stores',
+      title: t('stores'),
       href: '/system/stores',
       icon: Store,
     },
     {
-      title: 'Users',
+      title: t('users'),
       href: '/system/users',
       icon: User,
     },
@@ -82,7 +84,7 @@ export function ManagementSidebar({ user }: SidebarProps) {
 
   const generalItems: NavItem[] = [
     {
-      title: 'Home',
+      title: t('home'),
       href: '/',
       icon: MdHome,
     },
@@ -120,14 +122,14 @@ export function ManagementSidebar({ user }: SidebarProps) {
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Management</SidebarGroupLabel>
+          <SidebarGroupLabel>{t('management')}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>{renderNavItems(managementItems)}</SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
         {isAdmin && (
           <SidebarGroup>
-            <SidebarGroupLabel>Store</SidebarGroupLabel>
+            <SidebarGroupLabel>{t('store')}</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>{renderNavItems(storeItems)}</SidebarMenu>
             </SidebarGroupContent>
@@ -135,14 +137,14 @@ export function ManagementSidebar({ user }: SidebarProps) {
         )}
         {isSuperAdmin && (
           <SidebarGroup>
-            <SidebarGroupLabel>System Admin</SidebarGroupLabel>
+            <SidebarGroupLabel>{t('systemAdmin')}</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>{renderNavItems(systemItems)}</SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
         )}
         <SidebarGroup>
-          <SidebarGroupLabel>General</SidebarGroupLabel>
+          <SidebarGroupLabel>{t('general')}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>{renderNavItems(generalItems)}</SidebarMenu>
           </SidebarGroupContent>

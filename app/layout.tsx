@@ -8,6 +8,8 @@ import { cn } from '@/lib/utils';
 import { OfflineBanner } from '@/components/layout/offline-banner';
 import { getLocale, getTranslations } from 'next-intl/server';
 export const instant = false;
+
+const THEME_INIT_SCRIPT = `(function(){try{var k='theme',d=document.documentElement,t=localStorage.getItem(k)||'system',r=t==='system'?(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):(t==='dark'?'dark':'light');d.classList.remove('light','dark');d.classList.add(r);d.style.colorScheme=r;}catch(e){}})();`;
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -50,6 +52,12 @@ export default async function RootLayout({ children }: LayoutProps<'/'>) {
         notoSansKhmer.variable,
       )}
     >
+      <head>
+        <script
+          id="theme-init"
+          dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }}
+        />
+      </head>
       <body className="min-h-full flex flex-col">
         <ThemeProvider
           attribute="class"
@@ -57,9 +65,11 @@ export default async function RootLayout({ children }: LayoutProps<'/'>) {
           enableSystem
           disableTransitionOnChange
         >
-          <OfflineBanner />
-          <NextIntlClientProvider>{children}</NextIntlClientProvider>
-          <Toaster position="top-right" richColors />
+          <NextIntlClientProvider>
+            <OfflineBanner />
+            {children}
+            <Toaster position="top-right" richColors />
+          </NextIntlClientProvider>
         </ThemeProvider>
       </body>
     </html>

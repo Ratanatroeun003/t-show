@@ -52,6 +52,7 @@ export const getStorDetail = async (id: string) => {
             name: true,
             slug: true,
             logoUrl: true,
+            locationUrl: true,
             createdAt: true,
             updatedAt: true,
             isActive: true,
@@ -70,7 +71,8 @@ export const getStoreById = async (id: string) => {
         select: {
             name: true,
             logoUrl: true,
-            logoId: true
+            logoId: true,
+            locationUrl: true,
         }
     })
     return store;
@@ -81,6 +83,14 @@ export const getUserList = async (limit?: number) => {
     const users = await prisma.user.findMany({
         ...(limit ? { take: limit } : {}),
         orderBy: { createdAt: 'desc' },
+        select: {
+            id: true,
+            username: true,
+            role: true,
+            disabled: true,
+            storeId: true,
+            createdAt: true,
+        },
     });
     return users;
 }

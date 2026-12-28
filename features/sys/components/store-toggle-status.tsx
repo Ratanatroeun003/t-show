@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { Power, Loader2 } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import {
@@ -25,6 +26,8 @@ export function ToggleStoreStatusButton({
   storeId: string;
   isActive: boolean;
 }) {
+  const t = useTranslations('SystemStore');
+  const tCommon = useTranslations('Common');
   const [open, setOpen] = useState(false);
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -37,15 +40,13 @@ export function ToggleStoreStatusButton({
           return;
         }
         toast.success(
-          isActive
-            ? 'Store suspended. Admin sessions revoked.'
-            : 'Store activated successfully.',
+          isActive ? t('suspendSuccess') : t('activateSuccess'),
         );
         setOpen(false);
         router.refresh();
       } catch (error) {
         console.error('Toggle store failed:', error);
-        toast.error('Connection error. Please try again.');
+        toast.error(tCommon('connectionError'));
       }
     });
   };
@@ -60,12 +61,10 @@ export function ToggleStoreStatusButton({
             <Power className="h-5 w-5" />
             <div className="text-left">
               <p className="font-medium">
-                {isActive ? 'Suspend Store' : 'Activate Store'}
+                {isActive ? t('suspendTitle') : t('activateTitle')}
               </p>
               <p className="text-xs opacity-80">
-                {isActive
-                  ? 'Block admin access and revoke all sessions'
-                  : 'Allow admins to log in and manage the store'}
+                {isActive ? t('suspendDescription') : t('activateDescription')}
               </p>
             </div>
           </Button>
@@ -74,16 +73,20 @@ export function ToggleStoreStatusButton({
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>
-            {isActive ? 'Suspend this store?' : 'Activate this store?'}
+            {isActive
+              ? t('suspendConfirmTitle')
+              : t('activateConfirmTitle')}
           </AlertDialogTitle>
           <AlertDialogDescription>
             {isActive
-              ? 'All admins assigned to this store will be logged out immediately and blocked from accessing the system.'
-              : 'Admins assigned to this store will be able to log in again.'}
+              ? t('suspendConfirmDescription')
+              : t('activateConfirmDescription')}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={isPending}>Cancel</AlertDialogCancel>
+          <AlertDialogCancel disabled={isPending}>
+            {tCommon('cancel')}
+          </AlertDialogCancel>
           <AlertDialogAction
             onClick={(e) => {
               e.preventDefault();
@@ -99,7 +102,7 @@ export function ToggleStoreStatusButton({
             {isPending ? (
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
-              'Confirm'
+              tCommon('confirm')
             )}
           </AlertDialogAction>
         </AlertDialogFooter>

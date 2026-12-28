@@ -3,6 +3,7 @@ import { PageHeader } from '@/components/shared/page-header';
 import Create from '@/features/admin/components/category-create';
 import { requireAdmin } from '@/lib/auth-helper';
 import { Suspense } from 'react';
+import { getTranslations } from 'next-intl/server';
 async function Content() {
   await requireAdmin();
   return (
@@ -11,14 +12,15 @@ async function Content() {
     </section>
   );
 }
-export default function Page() {
+export default async function Page() {
+  const t = await getTranslations('AdminCategory');
   return (
     <main className="space-y-6">
       <PageHeader
         backHref="/admin/category"
-        backLabel="Back to category list"
-        title="Add New Category"
-        description="Fill in the information below to create a new category for your store"
+        backLabel={t('backToList')}
+        title={t('createTitle')}
+        description={t('createDescription')}
       />
       <Suspense fallback={<FormSkeleton fields={4} />}>
         <Content />

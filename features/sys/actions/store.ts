@@ -2,19 +2,37 @@
 
 import { prisma } from '@/lib/prisma';
 import { requireSuperAdmin } from '@/lib/auth-helper';
-import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library';
-import { revalidateTag } from 'next/cache';
+import { Prisma } from '@prisma/client';
+import { updateTag } from 'next/cache';
 import { TAGS } from '@/lib/cache-tag';
 import { cloudinary } from '@/lib/cloudinary';
 import { CreateStoreInput, createStoreSchema, UpdateStoreInput, updateStoreSchema } from '../schemas/store';
 import { disableStoreAndRevokeAdmins, enableStore } from '@/lib/revoke-token';
+
+async function isLogoUsedElsewhere(logoId: string, excludeStoreId?: string) {
+    const [otherStore, menuItem] = await Promise.all([
+        prisma.store.findFirst({
+            where: {
+                logoId,
+                ...(excludeStoreId ? { NOT: { id: excludeStoreId } } : {}),
+            },
+            select: { id: true },
+        }),
+        prisma.menuItem.findFirst({
+            where: { imagePublicId: logoId },
+            select: { id: true },
+        }),
+    ]);
+    return Boolean(otherStore || menuItem);
+}
+
 export async function create(data: CreateStoreInput) {
     await requireSuperAdmin();
     try {
         const validated = createStoreSchema.safeParse(data);
-        if (!validated.success) return { error: 'Invalid input data.' };
-        const { name, slug, logoUrl, logoId } = validated.data;
-        const existingStore = await prisma.store.findUnique({ where: { slug } });
+        if (!validated.success) return { error: validated.error.issues[0]?.message ?? 'Invalid input data.' };
+        const { name, slug, logoUrl, logoId, locationUrl } = validated.data;
+        const existingStore = await prisma.store.findUnique({ where: { slug }, select: { id: true } });
         if (existingStore) return { error: 'Store slug is already taken.' };
         try {
             await prisma.store.create({
@@ -23,10 +41,11 @@ export async function create(data: CreateStoreInput) {
                     slug,
                     logoUrl: logoUrl || null,
                     logoId: logoId || null,
+                    locationUrl: locationUrl || null,
                 },
             })
         } catch (err) {
-            if (err instanceof PrismaClientKnownRequestError && err.code === 'P2002') {
+            if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
                 return { error: 'Store slug is already taken.' };
             }
             throw err;
@@ -38,7 +57,7 @@ export async function create(data: CreateStoreInput) {
                 console.error('Failed to remove temp tag:', error);
             }
         }
-        revalidateTag(TAGS.stores, 'max')
+        updateTag(TAGS.stores)
         return { success: 'Store created successfully!' };
     } catch (error) {
         console.error('Create store error:', error);
@@ -50,8 +69,8 @@ export async function update(id: string, data: UpdateStoreInput) {
     await requireSuperAdmin();
     try {
         const validated = updateStoreSchema.safeParse(data);
-        if (!validated.success) return { error: 'Invalid input data.' };
-        const { name, logoUrl, logoId } = validated.data;
+        if (!validated.success) return { error: validated.error.issues[0]?.message ?? 'Invalid input data.' };
+        const { name, logoUrl, logoId, locationUrl } = validated.data;
         const existingStore = await prisma.store.findUnique({ where: { id }, select: { slug: true, logoId: true } });
         if (!existingStore) return { error: 'Store not found.' };
         try {
@@ -61,16 +80,21 @@ export async function update(id: string, data: UpdateStoreInput) {
                     name,
                     logoUrl: logoUrl || null,
                     logoId: logoId || null,
+                    locationUrl: locationUrl || null,
                 },
             });
         }
         catch (err) {
-            if (err instanceof PrismaClientKnownRequestError && err.code === 'P2002') {
+            if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
                 return { error: 'Store slug is already taken.' };
             }
             throw err;
         }
-        if (existingStore.logoId && existingStore.logoId !== logoId) {
+        if (
+            existingStore.logoId &&
+            existingStore.logoId !== logoId &&
+            !(await isLogoUsedElsewhere(existingStore.logoId, id))
+        ) {
             try {
                 await cloudinary.uploader.destroy(existingStore.logoId);
             } catch (error) {
@@ -84,8 +108,8 @@ export async function update(id: string, data: UpdateStoreInput) {
                 console.error('Failed to remove temp tag:', error);
             }
         }
-        revalidateTag(TAGS.stores, 'max')
-        revalidateTag(TAGS.store(existingStore.slug), 'max')
+        updateTag(TAGS.stores)
+        updateTag(TAGS.store(existingStore.slug))
         return { success: 'Store updated successfully!' };
     } catch (error) {
         console.error('Update store error:', error);
@@ -111,8 +135,8 @@ export async function toggleStoreStatusAction(
         } else {
             await disableStoreAndRevokeAdmins(storeId);
         }
-        revalidateTag(TAGS.stores, 'max')
-        revalidateTag(TAGS.store(store.slug), 'max')
+        updateTag(TAGS.stores)
+        updateTag(TAGS.store(store.slug))
         return { success: 'Status updated successfully.' };
     } catch (error) {
         console.error('Toggle store status error:', error);

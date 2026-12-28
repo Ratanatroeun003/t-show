@@ -29,11 +29,13 @@ export const getStoreBySlug = async (slug: string) => {
         select: {
             name: true,
             logoUrl: true,
+            locationUrl: true,
             menuItems: {
                 where: { isAvailable: true },
                 orderBy: { createdAt: 'desc' },
                 select:
                 {
+                    id: true,
                     name: true,
                     price: true,
                     imageUrl: true,

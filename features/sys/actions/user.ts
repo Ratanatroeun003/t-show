@@ -2,10 +2,14 @@
 import { requireSuperAdmin } from "@/lib/auth-helper";
 import { ChangePasswordInput, changePasswordSchema, CreateUserInput, createUserSchema } from "../schemas/user";
 import { prisma } from "@/lib/prisma";
-import { changeUserPassword, disableUser, enableUser } from "@/lib/revoke-token";
+import {
+    changeUserPassword,
+    changeUserStore as updateUserStoreAndRevoke,
+    disableUser,
+    enableUser,
+} from "@/lib/revoke-token";
 import { hash } from "bcryptjs";
-import { PrismaClientKnownRequestError } from "@prisma/client/runtime/library";
-import { auth } from "@/lib/auth";
+import { Prisma } from "@prisma/client";
 
 export async function create(data: CreateUserInput) {
     await requireSuperAdmin();
@@ -15,20 +19,25 @@ export async function create(data: CreateUserInput) {
             return { error: validated.error.issues[0]?.message ?? 'Invalid input.' };
         }
         const { username, password, storeId } = validated.data;
-        const userExist = await prisma.user.findUnique({ where: { username } });
+        const [userExist, storeExist] = await Promise.all([
+            prisma.user.findUnique({ where: { username }, select: { id: true } }),
+            prisma.store.findUnique({ where: { id: storeId, isActive: true }, select: { id: true } }),
+        ]);
         if (userExist) return { error: 'Username is already taken.' };
+        if (!storeExist) return { error: 'Selected store not found or inactive.' };
         const hashedPassword = await hash(password, 10);
         try {
             await prisma.user.create({
                 data: {
                     username,
                     password: hashedPassword,
-                    storeId: storeId
+                    role: 'ADMIN',
+                    storeId,
                 },
             });
         }
         catch (err) {
-            if (err instanceof PrismaClientKnownRequestError && err.code === 'P2002') {
+            if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
                 return { error: 'Username is already taken.' };
             }
             throw err;
@@ -75,19 +84,17 @@ export async function toggleUserDisabled(id: string, disabled: boolean) {
         }
         return { success: disabled ? 'បានបិទគណនី' : 'បានបើកគណនី' }
     } catch (error) {
-        console.log(error)
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
+            return { error: 'រកមិនឃើញគណនីអ្នកប្រើប្រាស់ទេ។' };
+        }
+        console.error('toggleUserDisabled error:', error)
         return { error: 'មានបញ្ហាក្នុងការតភ្ជាប់។ សូមព្យាយាមម្តងទៀត។' };
     }
 }
 export async function changeUserStore(targetUserId: string, nextStoreId: string) {
+    await requireSuperAdmin();
     try {
-        const session = await auth();
-
-        if (!session?.user?.id) {
-            return { error: 'សូមចូលគណនីជាមុនសិន។' };
-        }
-
-        if (!nextStoreId) {
+        if (!targetUserId || !nextStoreId) {
             return { error: 'សូមជ្រើសរើសហាងឱ្យបានត្រឹមត្រូវ។' };
         }
         const targetUser = await prisma.user.findUnique({
@@ -99,21 +106,22 @@ export async function changeUserStore(targetUserId: string, nextStoreId: string)
             return { error: 'រកមិនឃើញគណនីអ្នកប្រើប្រាស់ទេ។' };
         }
 
+        if (targetUser.role !== 'ADMIN') {
+            return { error: 'អាចប្តូរហាងបានតែសម្រាប់គណនី ADMIN ប៉ុណ្ណោះ។' };
+        }
+
         if (targetUser.storeId === nextStoreId) {
             return { success: 'ហាងមិនមានការផ្លាស់ប្តូរទេ។' };
         }
         const store = await prisma.store.findUnique({
-            where: { id: nextStoreId },
+            where: { id: nextStoreId, isActive: true },
             select: { id: true },
         });
 
         if (!store) {
-            return { error: 'រកមិនឃើញហាងដែលបានជ្រើសរើសទេ។' };
+            return { error: 'រកមិនឃើញហាងដែលបានជ្រើសរើស ឬហាងត្រូវបានបិទ។' };
         }
-        await prisma.user.update({
-            where: { id: targetUserId },
-            data: { storeId: nextStoreId },
-        });
+        await updateUserStoreAndRevoke(targetUserId, nextStoreId);
         return { success: 'បានប្តូរហាងដោយជោគជ័យ។' };
     } catch (error) {
         console.error('changeUserStore error:', error);
