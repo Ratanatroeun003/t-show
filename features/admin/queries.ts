@@ -5,6 +5,8 @@ export const getStoreOverView = async (storeId: string) => {
         where: { id: storeId },
 
         select: {
+            name: true,
+            slug: true,
             menuItems: {
                 take: 5,
                 orderBy: { createdAt: 'desc' },
@@ -26,6 +28,33 @@ export const getStoreOverView = async (storeId: string) => {
     return store
 };
 export type OverviewData = NonNullable<Awaited<ReturnType<typeof getStoreOverView>>>
+
+export const getStoreAnalytics = async (storeId: string) => {
+    const [categories, availableCount, unavailableCount] = await Promise.all([
+        prisma.category.findMany({
+            where: { storeId },
+            orderBy: { name: 'asc' },
+            select: {
+                name: true,
+                _count: { select: { menuItems: true } },
+            },
+        }),
+        prisma.menuItem.count({ where: { storeId, isAvailable: true } }),
+        prisma.menuItem.count({ where: { storeId, isAvailable: false } }),
+    ]);
+
+    return {
+        categoryData: categories.map((c) => ({
+            category: c.name,
+            count: c._count.menuItems,
+        })),
+        availabilityData: [
+            { status: 'available' as const, count: availableCount },
+            { status: 'unavailable' as const, count: unavailableCount },
+        ],
+    };
+};
+export type StoreAnalyticsData = Awaited<ReturnType<typeof getStoreAnalytics>>;
 export const getMenuList = async (storeId: string) => {
     const menu = await prisma.menuItem.findMany({
         where: { storeId },

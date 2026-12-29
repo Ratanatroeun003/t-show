@@ -34,9 +34,16 @@ const Content = async ({ params }: PageProps) => {
         name={data.name}
         logoUrl={data.logoUrl}
         locationUrl={data.locationUrl}
+        phone={data.phone}
+        telegramUrl={data.telegramUrl}
+        facebookUrl={data.facebookUrl}
       />
       <div className="flex-1">
-        <List data={data.menuItems} />
+        <List
+          data={data.menuItems}
+          storeName={data.name}
+          telegramUrl={data.telegramUrl}
+        />
       </div>
       <Footer name={data.name} />
     </section>

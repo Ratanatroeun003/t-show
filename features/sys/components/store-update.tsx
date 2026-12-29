@@ -39,6 +39,9 @@ export function Update({ id, store }: { id: string; store: storeByIdData }) {
       logoUrl: store.logoUrl || '',
       logoId: store.logoId || '',
       locationUrl: store.locationUrl || '',
+      phone: store.phone || '',
+      telegramUrl: store.telegramUrl || '',
+      facebookUrl: store.facebookUrl || '',
     },
   });
 
@@ -83,6 +86,42 @@ export function Update({ id, store }: { id: string; store: storeByIdData }) {
                 />
                 <FieldDescription>{t('locationDescription')}</FieldDescription>
                 <FieldError>{errors.locationUrl?.message}</FieldError>
+              </Field>
+              <Field>
+                <FieldLabel className="text-base">
+                  {t('phoneLabel')}
+                </FieldLabel>
+                <Input
+                  type="tel"
+                  className="h-12"
+                  placeholder={t('phonePlaceholder')}
+                  {...register('phone')}
+                />
+                <FieldError>{errors.phone?.message}</FieldError>
+              </Field>
+              <Field>
+                <FieldLabel className="text-base">
+                  {t('telegramLabel')}
+                </FieldLabel>
+                <Input
+                  type="url"
+                  className="h-12"
+                  placeholder={t('telegramPlaceholder')}
+                  {...register('telegramUrl')}
+                />
+                <FieldError>{errors.telegramUrl?.message}</FieldError>
+              </Field>
+              <Field>
+                <FieldLabel className="text-base">
+                  {t('facebookLabel')}
+                </FieldLabel>
+                <Input
+                  type="url"
+                  className="h-12"
+                  placeholder={t('facebookPlaceholder')}
+                  {...register('facebookUrl')}
+                />
+                <FieldError>{errors.facebookUrl?.message}</FieldError>
               </Field>
               <Field>
                 <div className="flex items-center gap-2 mb-2">

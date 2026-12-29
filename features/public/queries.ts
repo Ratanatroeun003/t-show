@@ -30,6 +30,9 @@ export const getStoreBySlug = async (slug: string) => {
             name: true,
             logoUrl: true,
             locationUrl: true,
+            phone: true,
+            telegramUrl: true,
+            facebookUrl: true,
             menuItems: {
                 where: { isAvailable: true },
                 orderBy: { createdAt: 'desc' },

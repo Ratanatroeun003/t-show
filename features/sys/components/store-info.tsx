@@ -6,7 +6,9 @@ import {
   User,
   MapPin,
   ExternalLink,
+  Phone,
 } from 'lucide-react';
+import { FaTelegramPlane, FaFacebook } from 'react-icons/fa';
 import { ImageDisplay } from '@/components/shared/image-display';
 import { DateDisplay } from '@/components/shared/date-display';
 import { getTranslations } from 'next-intl/server';
@@ -80,6 +82,60 @@ export async function Info({ store }: { store: StoreDetailData }) {
               >
                 <MapPin className="h-4 w-4 shrink-0" />
                 {t('openInMaps')}
+                <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+              </a>
+            ) : (
+              <span className="text-muted-foreground">{tCommon('notSet')}</span>
+            )
+          }
+        />
+        <InfoRow
+          label={t('phoneRow')}
+          value={
+            store.phone ? (
+              <a
+                href={`tel:${store.phone.replace(/\s+/g, '')}`}
+                className="inline-flex items-center gap-1.5 text-primary hover:underline"
+              >
+                <Phone className="h-4 w-4 shrink-0" />
+                {store.phone}
+              </a>
+            ) : (
+              <span className="text-muted-foreground">{tCommon('notSet')}</span>
+            )
+          }
+        />
+        <InfoRow
+          label={t('telegramRow')}
+          value={
+            store.telegramUrl ? (
+              <a
+                href={store.telegramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-primary hover:underline"
+              >
+                <FaTelegramPlane className="h-4 w-4 shrink-0" />
+                {t('openTelegram')}
+                <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+              </a>
+            ) : (
+              <span className="text-muted-foreground">{tCommon('notSet')}</span>
+            )
+          }
+        />
+        <InfoRow
+          label={t('facebookRow')}
+          value={
+            store.facebookUrl ? (
+              <a
+                href={store.facebookUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-primary hover:underline"
+              >
+                <FaFacebook className="h-4 w-4 shrink-0" />
+                {t('openFacebook')}
                 <ExternalLink className="h-3.5 w-3.5 shrink-0" />
               </a>
             ) : (

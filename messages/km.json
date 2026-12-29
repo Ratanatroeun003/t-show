@@ -127,13 +127,37 @@
     "backToStores": "ត្រឡប់ទៅបញ្ជីហាង",
     "location": "ទីតាំង",
     "locationAriaLabel": "បើកទីតាំងហាងក្នុង Google Maps",
+    "phoneAriaLabel": "ហៅទៅ {phone}",
+    "telegram": "Telegram",
+    "telegramAriaLabel": "បើក Telegram ហាង",
+    "facebook": "Facebook",
+    "facebookAriaLabel": "បើក Facebook ហាង",
     "searchPlaceholder": "ស្វែងរកមុខម្ហូប...",
     "searchAriaLabel": "ស្វែងរកមុខម្ហូប",
     "noMatchingItems": "គ្មានមុខម្ហូបត្រូវនឹងការស្វែងរករបស់អ្នកទេ។",
     "noMenuItems": "មិនមានមុខម្ហូបទេ។",
     "noDescription": "មិនមានការពិពណ៌នាទេ។",
     "notFound": "រកមិនឃើញហាង",
-    "metaDescription": "មើលម៉ឺនុយពីហាង {name}។"
+    "metaDescription": "មើលម៉ឺនុយពីហាង {name}។",
+    "addToCart": "បន្ថែមចូលកន្ត្រក",
+    "increaseQty": "បន្ថែមចំនួន",
+    "decreaseQty": "បន្ថយចំនួន",
+    "removeItem": "លុបមុខម្ហូប",
+    "viewCart": "កន្ត្រក ({count})",
+    "cartTitle": "ការបញ្ជាទិញរបស់អ្នក",
+    "cartDescription": "ពិនិត្យមុខម្ហូបរបស់អ្នក រួចផ្ញើការបញ្ជាទិញតាម Telegram។",
+    "cartEmpty": "កន្ត្រករបស់អ្នកទទេ។",
+    "orderNoteLabel": "កំណត់សម្គាល់ / លេខតុ (ស្រេចចិត្ត)",
+    "orderNotePlaceholder": "ឧ. តុលេខ ៥, ទឹកកកតិច",
+    "total": "សរុប",
+    "orderViaTelegram": "បញ្ជាទិញតាម Telegram",
+    "telegramNotConfigured": "ហាងនេះមិនទាន់ភ្ជាប់ Telegram ទេ។ សូមចម្លងការបញ្ជាទិញខាងក្រោម។",
+    "copyOrder": "ចម្លងការបញ្ជាទិញ",
+    "copiedOrder": "បានចម្លង",
+    "orderCopied": "បានចម្លងការបញ្ជាទិញរួចរាល់។",
+    "orderCopyFailed": "មិនអាចចម្លងការបញ្ជាទិញបានទេ។",
+    "clearCart": "សម្អាត",
+    "orderGreeting": "សួស្តី {store} ខ្ញុំចង់បញ្ជាទិញ៖"
   },
   "Sidebar": {
     "management": "ការគ្រប់គ្រង",
@@ -160,7 +184,15 @@
     "recentUsers": "អ្នកប្រើប្រាស់ថ្មីៗ",
     "recentCategories": "ប្រភេទថ្មីៗ",
     "recentMenus": "ម៉ឺនុយថ្មីៗ",
-    "noData": "មិនទាន់មានទិន្នន័យ"
+    "noData": "មិនទាន់មានទិន្នន័យ",
+    "itemsByCategory": "មុខម្ហូបតាមប្រភេទ",
+    "itemsByCategoryDesc": "ចំនួនមុខម្ហូបក្នុងប្រភេទនីមួយៗ",
+    "menuAvailability": "ស្ថានភាពម៉ឺនុយ",
+    "menuAvailabilityDesc": "មុខម្ហូបដែលមានលក់ និងអស់ស្តុក",
+    "available": "មានលក់",
+    "unavailable": "អស់ស្តុក",
+    "itemsCount": "ចំនួន",
+    "noChartData": "មិនទាន់មានទិន្នន័យសម្រាប់បង្ហាញក្រាហ្វិក"
   },
   "AdminMenu": {
     "title": "គ្រប់គ្រងម៉ឺនុយ",
@@ -220,7 +252,15 @@
     "recentStores": "ហាងថ្មីៗ",
     "admin": "អ្នកគ្រប់គ្រង",
     "noRecent": "មិនទាន់មានហាងថ្មីៗទេ។",
-    "loadingTable": "កំពុងផ្ទុកតារាង..."
+    "loadingTable": "កំពុងផ្ទុកតារាង...",
+    "menusPerStore": "មុខម្ហូបតាមហាង",
+    "menusPerStoreDesc": "ហាងដែលមានចំនួនមុខម្ហូបច្រើនជាងគេ",
+    "storeStatus": "ស្ថានភាពហាង",
+    "storeStatusDesc": "ហាងសកម្ម និងអសកម្មក្នុងប្រព័ន្ធ",
+    "active": "សកម្ម",
+    "inactive": "អសកម្ម",
+    "menusCount": "ម៉ឺនុយ",
+    "noChartData": "មិនទាន់មានទិន្នន័យសម្រាប់បង្ហាញក្រាហ្វិក"
   },
   "SystemStore": {
     "title": "គ្រប់គ្រងហាង",
@@ -332,5 +372,16 @@
     "chooseImage": "ជ្រើសរើសរូបភាពពីឧបករណ៍របស់អ្នក",
     "hint": "ទំហំរូបភាពអប្បបរមា៖ 300 x 300px។ រូបភាពរបស់អ្នកនឹងត្រូវកាត់មុនពេលផ្ទុកឡើង។",
     "uploadFailed": "ការផ្ទុកឡើងបានបរាជ័យ។ សូមព្យាយាមម្តងទៀត។"
+  },
+  "StoreQrCode": {
+    "title": "QR Code ហាង",
+    "description": "ស្កេនដើម្បីបើកម៉ឺនុយហាងដោយផ្ទាល់។ ទាញយក និងបោះពុម្ពសម្រាប់ដាក់លើតុ ឬកន្លែងគិតលុយ។",
+    "alt": "QR code សម្រាប់ {name}",
+    "download": "ទាញយក PNG",
+    "copyLink": "ចម្លងតំណ",
+    "copiedButton": "បានចម្លង",
+    "copied": "បានចម្លងតំណហាងរួចរាល់។",
+    "copyFailed": "មិនអាចចម្លងតំណហាងបានទេ។",
+    "openStore": "បើកមើលហាង"
   }
 }

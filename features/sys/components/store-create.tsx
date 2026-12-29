@@ -77,6 +77,33 @@ export function Create() {
               />
               <FieldError>{errors.locationUrl?.message}</FieldError>
             </Field>
+            <Field>
+              <FieldLabel>{t('phoneLabel')}</FieldLabel>
+              <Input
+                type="tel"
+                placeholder={t('phonePlaceholder')}
+                {...register('phone')}
+              />
+              <FieldError>{errors.phone?.message}</FieldError>
+            </Field>
+            <Field>
+              <FieldLabel>{t('telegramLabel')}</FieldLabel>
+              <Input
+                type="url"
+                placeholder={t('telegramPlaceholder')}
+                {...register('telegramUrl')}
+              />
+              <FieldError>{errors.telegramUrl?.message}</FieldError>
+            </Field>
+            <Field className="md:col-span-2">
+              <FieldLabel>{t('facebookLabel')}</FieldLabel>
+              <Input
+                type="url"
+                placeholder={t('facebookPlaceholder')}
+                {...register('facebookUrl')}
+              />
+              <FieldError>{errors.facebookUrl?.message}</FieldError>
+            </Field>
             <Field className="md:col-span-2">
               <FieldLabel>{t('storeLogo')}</FieldLabel>
               <Controller

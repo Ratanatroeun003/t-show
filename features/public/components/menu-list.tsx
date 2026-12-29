@@ -1,18 +1,27 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { ArrowUpRight, Search, X } from 'lucide-react';
+import { Minus, Plus, Search, ShoppingBag, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { MenuListData } from '../queries';
 import { ImageDisplay } from '@/components/shared/image-display';
+import { OrderCartSheet } from './order-cart-sheet';
 
-export function List({ data }: { data: MenuListData[] }) {
+interface ListProps {
+  data: MenuListData[];
+  storeName: string;
+  telegramUrl?: string | null;
+}
+
+export function List({ data, storeName, telegramUrl }: ListProps) {
   const t = useTranslations('StorePage');
   const tCommon = useTranslations('Common');
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
   const [query, setQuery] = useState<string>('');
+  const [cart, setCart] = useState<Record<string, number>>({});
+  const [cartOpen, setCartOpen] = useState(false);
   const categories = useMemo(() => {
     const map = new Map<string, string>();
     data.forEach((item) => {
@@ -44,6 +53,54 @@ export function List({ data }: { data: MenuListData[] }) {
     setSelectedCategory('ALL');
     setQuery('');
   };
+
+  const updateQuantity = (id: string, delta: number) => {
+    setCart((prev) => {
+      const nextQty = (prev[id] ?? 0) + delta;
+      if (nextQty <= 0) {
+        const rest = { ...prev };
+        delete rest[id];
+        return rest;
+      }
+      return { ...prev, [id]: nextQty };
+    });
+  };
+
+  const removeItem = (id: string) => {
+    setCart((prev) => {
+      const rest = { ...prev };
+      delete rest[id];
+      return rest;
+    });
+  };
+
+  const clearCart = () => setCart({});
+
+  const cartItems = useMemo(() => {
+    const itemMap = new Map(data.map((item) => [item.id, item]));
+    return Object.entries(cart)
+      .map(([id, quantity]) => {
+        const item = itemMap.get(id);
+        return item ? { item, quantity } : null;
+      })
+      .filter((entry): entry is { item: MenuListData; quantity: number } =>
+        Boolean(entry)
+      );
+  }, [cart, data]);
+
+  const totalCount = useMemo(
+    () => cartItems.reduce((sum, entry) => sum + entry.quantity, 0),
+    [cartItems]
+  );
+
+  const totalPrice = useMemo(
+    () =>
+      cartItems.reduce(
+        (sum, entry) => sum + entry.item.price * entry.quantity,
+        0
+      ),
+    [cartItems]
+  );
 
   return (
     <div className="space-y-6">
@@ -149,15 +206,74 @@ export function List({ data }: { data: MenuListData[] }) {
                   <span className="text-sm sm:text-lg font-bold text-foreground">
                     ${item.price.toFixed(2)}
                   </span>
-                  <span className="flex items-center justify-center w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-primary/10 text-primary transition-all group-hover:bg-primary group-hover:text-white">
-                    <ArrowUpRight className="w-4 h-4" />
-                  </span>
+                  {(cart[item.id] ?? 0) > 0 ? (
+                    <div className="flex items-center gap-1.5">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon-xs"
+                        aria-label={t('decreaseQty')}
+                        onClick={() => updateQuantity(item.id, -1)}
+                      >
+                        <Minus className="h-3 w-3" />
+                      </Button>
+                      <span className="w-5 text-center text-xs font-bold">
+                        {cart[item.id]}
+                      </span>
+                      <Button
+                        type="button"
+                        size="icon-xs"
+                        aria-label={t('increaseQty')}
+                        onClick={() => updateQuantity(item.id, 1)}
+                      >
+                        <Plus className="h-3 w-3" />
+                      </Button>
+                    </div>
+                  ) : (
+                    <Button
+                      type="button"
+                      size="icon-sm"
+                      variant="secondary"
+                      aria-label={t('addToCart')}
+                      onClick={() => updateQuantity(item.id, 1)}
+                      className="rounded-full bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground"
+                    >
+                      <Plus className="w-4 h-4" />
+                    </Button>
+                  )}
                 </div>
               </div>
             </article>
           ))}
         </div>
       )}
+
+      {totalCount > 0 && (
+        <div className="fixed bottom-4 right-4 z-40 sm:bottom-6 sm:right-6">
+          <Button
+            type="button"
+            size="lg"
+            onClick={() => setCartOpen(true)}
+            className="rounded-full shadow-lg px-5 gap-2"
+          >
+            <ShoppingBag className="h-4 w-4" />
+            <span>{t('viewCart', { count: totalCount })}</span>
+            <span className="font-bold">• ${totalPrice.toFixed(2)}</span>
+          </Button>
+        </div>
+      )}
+
+      <OrderCartSheet
+        open={cartOpen}
+        onOpenChange={setCartOpen}
+        storeName={storeName}
+        telegramUrl={telegramUrl}
+        items={cartItems}
+        totalPrice={totalPrice}
+        onUpdateQuantity={updateQuantity}
+        onRemoveItem={removeItem}
+        onClearCart={clearCart}
+      />
     </div>
   );
 }

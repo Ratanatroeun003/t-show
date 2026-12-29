@@ -3,6 +3,7 @@ import { requireSuperAdmin } from '@/lib/auth-helper';
 import { getStorDetail } from '@/features/sys/queries';
 import { Info } from '@/features/sys/components/store-info';
 import { Actions } from '@/features/sys/components/store-actions';
+import { StoreQrCode } from '@/components/shared/store-qr-code';
 import { PageHeader } from '@/components/shared/page-header';
 import { Button } from '@/components/ui/button';
 import { Suspense } from 'react';
@@ -31,6 +32,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
         }
       />
       <Info store={store} />
+      <StoreQrCode name={store.name} slug={store.slug} />
       <Actions store={store} />
     </section>
   );

@@ -127,13 +127,37 @@
     "backToStores": "Back to Stores",
     "location": "Location",
     "locationAriaLabel": "Open store location in Google Maps",
+    "phoneAriaLabel": "Call {phone}",
+    "telegram": "Telegram",
+    "telegramAriaLabel": "Open store Telegram",
+    "facebook": "Facebook",
+    "facebookAriaLabel": "Open store Facebook",
     "searchPlaceholder": "Search menu items...",
     "searchAriaLabel": "Search menu items",
     "noMatchingItems": "No menu items match your filters.",
     "noMenuItems": "No menu items found.",
     "noDescription": "No description available.",
     "notFound": "Store Not Found",
-    "metaDescription": "Browse menu items from {name}."
+    "metaDescription": "Browse menu items from {name}.",
+    "addToCart": "Add to cart",
+    "increaseQty": "Increase quantity",
+    "decreaseQty": "Decrease quantity",
+    "removeItem": "Remove item",
+    "viewCart": "Cart ({count})",
+    "cartTitle": "Your Order",
+    "cartDescription": "Review your items and send your order via Telegram.",
+    "cartEmpty": "Your cart is empty.",
+    "orderNoteLabel": "Note / Table Number (Optional)",
+    "orderNotePlaceholder": "e.g. Table 5, less ice",
+    "total": "Total",
+    "orderViaTelegram": "Order via Telegram",
+    "telegramNotConfigured": "This store has not linked Telegram yet. Copy your order below to send it.",
+    "copyOrder": "Copy Order",
+    "copiedOrder": "Copied",
+    "orderCopied": "Order copied to clipboard.",
+    "orderCopyFailed": "Failed to copy order.",
+    "clearCart": "Clear",
+    "orderGreeting": "Hello {store}, I would like to order:"
   },
   "Sidebar": {
     "management": "Management",
@@ -160,7 +184,15 @@
     "recentUsers": "Recent Users",
     "recentCategories": "Recent Categories",
     "recentMenus": "Recent Menus",
-    "noData": "No data yet"
+    "noData": "No data yet",
+    "itemsByCategory": "Menu Items by Category",
+    "itemsByCategoryDesc": "Number of menu items in each category",
+    "menuAvailability": "Menu Availability",
+    "menuAvailabilityDesc": "Available vs. unavailable menu items",
+    "available": "Available",
+    "unavailable": "Unavailable",
+    "itemsCount": "Items",
+    "noChartData": "No data available to display chart"
   },
   "AdminMenu": {
     "title": "Menus Management",
@@ -220,7 +252,15 @@
     "recentStores": "Recent Stores",
     "admin": "Admin",
     "noRecent": "No recent stores.",
-    "loadingTable": "Loading table..."
+    "loadingTable": "Loading table...",
+    "menusPerStore": "Menu Items by Store",
+    "menusPerStoreDesc": "Top stores by number of menu items",
+    "storeStatus": "Store Status",
+    "storeStatusDesc": "Active vs. inactive stores in system",
+    "active": "Active",
+    "inactive": "Inactive",
+    "menusCount": "Menus",
+    "noChartData": "No data available to display chart"
   },
   "SystemStore": {
     "title": "Stores Management",
@@ -332,5 +372,16 @@
     "chooseImage": "Choose an image from your device",
     "hint": "Minimum image dimensions: 300 x 300px. Your image will be cropped before uploading.",
     "uploadFailed": "Upload failed. Please try again."
+  },
+  "StoreQrCode": {
+    "title": "Store QR Code",
+    "description": "Scan to open the store menu directly. Download and print for tables or counters.",
+    "alt": "QR code for {name}",
+    "download": "Download PNG",
+    "copyLink": "Copy Link",
+    "copiedButton": "Copied",
+    "copied": "Store link copied to clipboard.",
+    "copyFailed": "Failed to copy store link.",
+    "openStore": "Open Store"
   }
 }

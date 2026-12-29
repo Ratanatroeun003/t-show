@@ -31,7 +31,7 @@ export async function create(data: CreateStoreInput) {
     try {
         const validated = createStoreSchema.safeParse(data);
         if (!validated.success) return { error: validated.error.issues[0]?.message ?? 'Invalid input data.' };
-        const { name, slug, logoUrl, logoId, locationUrl } = validated.data;
+        const { name, slug, logoUrl, logoId, locationUrl, phone, telegramUrl, facebookUrl } = validated.data;
         const existingStore = await prisma.store.findUnique({ where: { slug }, select: { id: true } });
         if (existingStore) return { error: 'Store slug is already taken.' };
         try {
@@ -42,6 +42,9 @@ export async function create(data: CreateStoreInput) {
                     logoUrl: logoUrl || null,
                     logoId: logoId || null,
                     locationUrl: locationUrl || null,
+                    phone: phone || null,
+                    telegramUrl: telegramUrl || null,
+                    facebookUrl: facebookUrl || null,
                 },
             })
         } catch (err) {
@@ -70,7 +73,7 @@ export async function update(id: string, data: UpdateStoreInput) {
     try {
         const validated = updateStoreSchema.safeParse(data);
         if (!validated.success) return { error: validated.error.issues[0]?.message ?? 'Invalid input data.' };
-        const { name, logoUrl, logoId, locationUrl } = validated.data;
+        const { name, logoUrl, logoId, locationUrl, phone, telegramUrl, facebookUrl } = validated.data;
         const existingStore = await prisma.store.findUnique({ where: { id }, select: { slug: true, logoId: true } });
         if (!existingStore) return { error: 'Store not found.' };
         try {
@@ -81,6 +84,9 @@ export async function update(id: string, data: UpdateStoreInput) {
                     logoUrl: logoUrl || null,
                     logoId: logoId || null,
                     locationUrl: locationUrl || null,
+                    phone: phone || null,
+                    telegramUrl: telegramUrl || null,
+                    facebookUrl: facebookUrl || null,
                 },
             });
         }

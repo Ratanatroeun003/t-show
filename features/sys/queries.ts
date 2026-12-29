@@ -15,6 +15,33 @@ export const getCount = async () => {
         menuItems: menuItemCount,
     };
 };
+
+export const getSystemAnalytics = async () => {
+    const [stores, activeCount, inactiveCount] = await Promise.all([
+        prisma.store.findMany({
+            take: 8,
+            orderBy: { menuItems: { _count: 'desc' } },
+            select: {
+                name: true,
+                _count: { select: { menuItems: true } },
+            },
+        }),
+        prisma.store.count({ where: { isActive: true } }),
+        prisma.store.count({ where: { isActive: false } }),
+    ]);
+
+    return {
+        storeMenuData: stores.map((s) => ({
+            store: s.name,
+            count: s._count.menuItems,
+        })),
+        storeStatusData: [
+            { status: 'active' as const, count: activeCount },
+            { status: 'inactive' as const, count: inactiveCount },
+        ],
+    };
+};
+export type SystemAnalyticsData = Awaited<ReturnType<typeof getSystemAnalytics>>;
 export const getRecent = async (limit: number) => {
     const stores = await prisma.store.findMany({
         orderBy: { createdAt: 'desc' },
@@ -53,6 +80,9 @@ export const getStorDetail = async (id: string) => {
             slug: true,
             logoUrl: true,
             locationUrl: true,
+            phone: true,
+            telegramUrl: true,
+            facebookUrl: true,
             createdAt: true,
             updatedAt: true,
             isActive: true,
@@ -73,6 +103,9 @@ export const getStoreById = async (id: string) => {
             logoUrl: true,
             logoId: true,
             locationUrl: true,
+            phone: true,
+            telegramUrl: true,
+            facebookUrl: true,
         }
     })
     return store;
